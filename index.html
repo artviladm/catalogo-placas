@@ -1308,6 +1308,50 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     .btn-choose-size { font-size: 0.66rem; line-height: 1.2; }
     @media (max-width: 640px) { .modal-img { max-height: 30vh; } .modal-body { min-height: 0; padding: 0.6rem; } .modal-backdrop { padding: 0.75rem; } }
     .name-box .form-body { gap: 0.5rem; }
+    /* ===== v7: alterações / placa fora do catálogo ===== */
+    .alt-box { border-top: 1px dashed var(--border); padding-top: 0.6rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .alt-toggle { align-self: flex-start; border: 0; background: none; padding: 0; color: #b45309; font-weight: 700; font-size: 0.82rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .alt-form { display: none; flex-direction: column; gap: 0.5rem; background: #fffbeb; border: 1px solid #fcd34d; border-radius: var(--radius); padding: 0.6rem; }
+    .alt-form.open { display: flex; }
+    .alt-form textarea, .alt-form input { padding: 0.45rem 0.55rem; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 0.88rem; width: 100%; box-sizing: border-box; background: #fff; }
+    .alt-form .f { display: flex; flex-direction: column; gap: 0.2rem; }
+    .alt-form label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+    .alt-row { display: flex; align-items: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+    .alt-count { font-size: 0.65rem; color: var(--text-muted); align-self: flex-end; }
+    .alt-note { font-size: 0.7rem; color: #92400e; }
+    .alt-list { display: flex; flex-direction: column; gap: 0.3rem; }
+    .alt-list:empty { display: none; }
+    .alt-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px; padding: 0.35rem 0.5rem; }
+    .alt-item .ai-text { flex: 1; min-width: 0; }
+    .alt-item .ai-text small { color: var(--text-muted); }
+    .alt-item button { border: 0; background: none; cursor: pointer; font-size: 0.85rem; padding: 0.1rem 0.25rem; }
+    .order-item.is-custom { border-color: #fdba74; background: #fffaf5; }
+    .order-item-alt { font-size: 0.7rem; color: #b45309; font-weight: 600; white-space: normal; word-break: break-word; }
+    .order-item-alt button { border: 0; background: none; color: #1d4ed8; text-decoration: underline; cursor: pointer; font-size: 0.68rem; padding: 0; margin-left: 0.25rem; }
+    .newplate-thumb { width: 2.25rem; height: 2.25rem; border-radius: 4px; border: 1px dashed #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; background: #fffbeb; }
+    .newplate-bar { padding: 0.4rem 1rem; border-top: 1px solid var(--border); background: #fff; }
+    /* ===== v6: nome, material, descrição, busca ===== */
+    .plate-name { font-size: 0.66rem; line-height: 1.25; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 1.65em; }
+    .plate-mat { font-size: 0.6rem; font-weight: 600; color: var(--cat, var(--text-muted)); text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-desc { margin: -0.4rem 0 0.75rem; font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; padding: 0 0.25rem; }
+    .modal-info { display: flex; flex-direction: column; gap: 0.25rem; }
+    .modal-info:empty { display: none; }
+    .modal-info .mi-name { font-size: 1rem; font-weight: 700; }
+    .modal-info .mi-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; white-space: pre-line; }
+    .modal-info .mi-mat { font-size: 0.8rem; } .modal-info .mi-mat small { color: var(--text-muted); }
+    .mat-spec { font-size: 0.75rem; color: var(--text-muted); background: var(--bg); border-radius: 6px; padding: 0.4rem 0.55rem; line-height: 1.4; white-space: pre-line; }
+    .mat-spec:empty { display: none; }
+    .order-item-mat { font-size: 0.68rem; font-weight: 600; color: var(--text); }
+    .order-item-name { font-size: 0.72rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .suggest-box { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 10px 25px -8px rgba(0,0,0,0.2); z-index: 35; max-height: 340px; overflow-y: auto; }
+    .suggest-box.open { display: block; }
+    .suggest-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.6rem; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+    .suggest-item:last-child { border-bottom: 0; }
+    .suggest-item:hover, .suggest-item.active { background: var(--accent-subtle); }
+    .suggest-item img { width: 2.2rem; height: 2.2rem; object-fit: contain; background: #f8fafc; border-radius: 4px; flex-shrink: 0; }
+    .suggest-item .si-code { font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem; }
+    .suggest-item .si-name { font-size: 0.75rem; color: var(--text-muted); }
+    .suggest-item .si-cat { margin-left: auto; font-size: 0.65rem; font-weight: 700; color: #fff; background: var(--cat); border-radius: 9999px; padding: 0.1rem 0.45rem; white-space: nowrap; }
   </style>
 <body>
 
@@ -1375,7 +1419,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="search" id="searchInput" class="search-input" placeholder="Buscar por código ou categoria..." autocomplete="off">
+            <input type="search" id="searchInput" class="search-input" placeholder="Buscar por nome, código, material... (ex.: extintor, saída)" autocomplete="off">
+            <div class="suggest-box" id="suggestBox" role="listbox"></div>
           </div>
 
           <label class="filter-checkbox">
@@ -1401,6 +1446,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       <div id="noResults" style="display:none; text-align:center; padding: 3rem 1rem; color: var(--text-muted);">
         <p style="font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 0.25rem;">Nenhuma placa encontrada</p>
         <p style="font-size: 0.85rem;">Tente outro termo de busca.</p>
+        <button type="button" class="btn-outline" style="flex:0 0 auto; margin-top:0.75rem;" data-open-newplate>✏️ Não achou? Peça uma placa fora do catálogo</button>
       </div>
     </main>
 
@@ -1449,6 +1495,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           <p>Nenhuma placa neste carrinho.</p>
           <span style="font-size: 0.75rem;">Defina a quantidade de qualquer placa para adicioná-la aqui.</span>
         </div></div>
+
+      <div class="newplate-bar"><button type="button" class="alt-toggle" data-open-newplate>＋ Pedir placa fora do catálogo</button></div>
 
       <!-- Footer / Summary -->
       <div class="order-footer">
@@ -1524,8 +1572,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         <img src="" alt="" id="modalImg" class="modal-img">
       </div>
       <div class="modal-footer">
+        <div class="modal-info" id="modalInfo"></div>
+        <div class="size-picker" id="matPicker" style="display:none;">
+          <div class="size-picker-title" id="matTitle">Escolha o material</div>
+          <div class="size-options" id="matOptions"></div>
+          <div class="mat-spec" id="matSpec"></div>
+        </div>
         <div class="size-picker" id="sizePicker" style="display:none;">
-          <div class="size-picker-title">1. Escolha o tamanho <small>(largura × altura)</small></div>
+          <div class="size-picker-title" id="sizeTitle">Escolha o tamanho <small>(largura × altura)</small></div>
           <div class="size-options" id="sizeOptions"></div>
           <div class="custom-size" id="customSize">
             <label>Largura (cm)<input type="text" inputmode="decimal" id="customW" autocomplete="off"></label>
@@ -1548,6 +1602,22 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
           </div>
+        </div>
+        <!-- Versões com alteração (texto personalizado etc.) -->
+        <div class="alt-box" id="altBox">
+          <button type="button" class="alt-toggle" id="btnToggleAlt">✏️ Precisa de alguma alteração nesta placa?</button>
+          <div class="alt-form" id="altForm">
+            <div class="f"><label for="altText">Descreva a alteração <small>(texto, símbolo, cor...)</small></label>
+              <textarea id="altText" rows="2" maxlength="200" placeholder="Ex.: Trocar o texto para SALA DE MÁQUINAS"></textarea>
+              <span class="alt-count" id="altCount">0/200</span>
+            </div>
+            <div class="alt-row">
+              <div class="f" style="width:6rem;"><label for="altQty">Quantidade</label><input type="number" id="altQty" min="1" value="1"></div>
+              <button type="button" class="btn-macro" id="btnAddAlt" style="padding:0.5rem 0.9rem;">Adicionar versão com alteração</button>
+            </div>
+            <div class="alt-note">Alterações podem afetar prazo e valor. O vendedor confirma antes da produção.</div>
+          </div>
+          <div class="alt-list" id="altList"></div>
         </div>
       </div>
     </div>
@@ -1631,6 +1701,51 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     </div>
   </div>
 
+  <!-- Editar observação -->
+  <div class="modal-backdrop" id="textModal" role="dialog" aria-modal="true" aria-labelledby="textModalTitle">
+    <div class="modal-box name-box" style="max-width:440px;">
+      <div class="modal-header">
+        <strong id="textModalTitle">Editar alteração</strong>
+        <button type="button" class="modal-close-btn" data-close="textModal" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="form-body">
+        <div class="f"><label for="textInput" id="textLabel">Descreva a alteração</label><textarea id="textInput" rows="3" maxlength="200"></textarea><span class="err">Escreva a alteração.</span></div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-outline" style="flex:0 0 auto;" data-close="textModal">Cancelar</button>
+        <button type="button" class="btn-macro" id="btnTextOk" style="padding:0.5rem 1rem;">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Placa fora do catálogo -->
+  <div class="modal-backdrop" id="newPlateModal" role="dialog" aria-modal="true" aria-labelledby="newPlateTitle">
+    <div class="modal-box form-box" style="max-width:480px;">
+      <div class="modal-header">
+        <strong id="newPlateTitle">Pedir placa fora do catálogo</strong>
+        <button type="button" class="modal-close-btn" data-close="newPlateModal" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form class="form-body" id="newPlateForm" novalidate>
+        <div class="form-alert show" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af;">Descreva a placa que você precisa. O vendedor vai criar a arte e confirmar com você antes da produção.</div>
+        <div class="form-grid">
+          <div class="f"><label for="npDesc">O que a placa precisa ter? <span class="req">*</span></label><textarea id="npDesc" rows="3" maxlength="200" placeholder="Ex.: Placa PROIBIDO FUMAR com a nossa logo, fundo branco"></textarea><span class="err">Descreva a placa.</span></div>
+          <div class="f s2"><label for="npW">Largura (cm) <span class="req">*</span></label><input id="npW" inputmode="decimal"><span class="err">Obrigatório.</span></div>
+          <div class="f s2"><label for="npH">Altura (cm) <span class="req">*</span></label><input id="npH" inputmode="decimal"><span class="err">Obrigatório.</span></div>
+          <div class="f s2"><label for="npQty">Quantidade <span class="req">*</span></label><input id="npQty" type="number" min="1" value="1"><span class="err">Mín. 1.</span></div>
+          <div class="f"><label for="npMat">Material</label><select id="npMat"></select></div>
+        </div>
+      </form>
+      <div class="form-actions">
+        <button type="button" class="btn-outline" style="flex:0 0 auto;" data-close="newPlateModal">Cancelar</button>
+        <button type="button" class="btn-macro" id="btnNewPlateOk" style="padding:0.5rem 1rem;">Adicionar ao carrinho</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Nome do carrinho -->
   <div class="modal-backdrop" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
     <div class="modal-box name-box">
@@ -1684,10 +1799,22 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       arquivoTamanhos: "tamanhos.csv",
       // Lista de arquivos gerada automaticamente pelo GitHub Actions
       arquivoLista: "catalogo.json",
+      // Planilha do Google (Arquivo > Compartilhar > Publicar na Web > cada aba em CSV).
+      // Cole os links das abas aqui, em qualquer ordem: o catálogo descobre qual é qual
+      // pelos nomes das colunas (prefixo = Categorias, especificação = Materiais, código = Placas).
+      planilha: {
+        links: [
+          "https://docs.google.com/spreadsheets/d/e/2PACX-1vTohNqdTugvazp7XpSyEHOj3kmT65yQI5Tu_HYT69uMVBJtgYlPUzKDBKZw_fdxExmqNLPIoKOeHSlB/pub?gid=1038636112&single=true&output=csv",
+          "https://docs.google.com/spreadsheets/d/e/2PACX-1vTohNqdTugvazp7XpSyEHOj3kmT65yQI5Tu_HYT69uMVBJtgYlPUzKDBKZw_fdxExmqNLPIoKOeHSlB/pub?gid=606673665&single=true&output=csv",
+          "https://docs.google.com/spreadsheets/d/e/2PACX-1vTohNqdTugvazp7XpSyEHOj3kmT65yQI5Tu_HYT69uMVBJtgYlPUzKDBKZw_fdxExmqNLPIoKOeHSlB/pub?gid=2885944&single=true&output=csv"
+        ]
+      },
       cacheMinutos: 10
     };
 
     const IMAGE_EXT_PRIORITY = { jpg: 4, jpeg: 3, png: 2, webp: 1 };
+    const COD_PERSONALIZADA = "PERSONALIZADA";   // placa fora do catálogo
+    const MAX_OBS = 200;                         // limite de caracteres da observação
     const LAST_CLIENT_KEY = "catalogo_placas_ultimo_cliente";
     const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
 
@@ -1713,8 +1840,11 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       customer: null,
       searchQuery: "",
       onlySelected: false,
-      modal: { code: null, sizeId: null, ratio: 1 },
+      modal: { code: null, sizeId: null, mat: "", ratio: 1 },
+      sheet: { cats: new Map(), mats: new Map(), byFull: new Map(), byClientBase: new Map(), byBase: new Map() },
       nameDialog: null,
+      notes: {},             // observações das versões personalizadas do carrinho ativo: id -> texto
+      textDialog: null,
       pendingSend: null,
       observer: null
     };
@@ -1739,6 +1869,10 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     const modalQtyRow = $("modalQtyRow"), modalQtyHint = $("modalQtyHint"), modalVariants = $("modalVariants");
     const sizePicker = $("sizePicker"), sizeOptions = $("sizeOptions"), customSize = $("customSize");
     const customW = $("customW"), customH = $("customH");
+    const matPicker = $("matPicker"), matOptions = $("matOptions"), matSpec = $("matSpec"), modalInfo = $("modalInfo");
+    const suggestBox = $("suggestBox");
+    const altForm = $("altForm"), altText = $("altText"), altQty = $("altQty"), altList = $("altList");
+    const textModal = $("textModal"), newPlateModal = $("newPlateModal");
     const customerModal = $("customerModal"), customerAlert = $("customerAlert"), nameModal = $("nameModal");
     const toastBox = $("toastBox"), toastMsg = $("toastMsg");
     const restoredAlert = $("restoredAlert");
@@ -1803,7 +1937,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
       let paths;
       try {
-        paths = await fetchRepoPaths();
+        const [p] = await Promise.all([fetchRepoPaths(), loadSheets(client)]);
+        paths = p;
         buildCatalog(paths, client);
       } catch (err) {
         console.error(err);
@@ -1890,10 +2025,27 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       return paths;
     }
 
+    /* ---------------------------------------------------------------------
+       Códigos: [CLIENTE_]CATEGORIA-A001   ex.: MXZ_PSV-A001  ou  PSV-A001
+       - "base" = código sem o cliente (PSV-A001) -> usado na planilha
+       - "prefixo" = categoria (PSV)
+       --------------------------------------------------------------------- */
+    function splitCode(code) {
+      const c = String(code).trim();
+      const dash = c.lastIndexOf("-");
+      const head = dash > 0 ? c.slice(0, dash) : c;
+      const tail = dash > 0 ? c.slice(dash) : "";
+      const us = head.lastIndexOf("_");
+      const client = us >= 0 ? head.slice(0, us) : "";
+      const prefix = us >= 0 ? head.slice(us + 1) : head;
+      return { client, prefix, base: prefix + tail };
+    }
+
     function buildCatalog(paths, client) {
       const clientPrefix = (CONFIG.pastaClientes + "/" + client + "/").toLowerCase();
       const items = new Map();
       const catMap = new Map();
+      const sheetCats = state.sheet.cats;
 
       for (const path of paths) {
         if (!path.toLowerCase().startsWith(clientPrefix) || !isAcceptedImage(path)) continue;
@@ -1902,22 +2054,31 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         if (parts.some(p => p.startsWith(".") || p.startsWith("_"))) continue;
 
         const fileName = parts[parts.length - 1];
-        const catKey = parts.length > 1 ? parts[0] : "Geral";
         const code = sanitizeCode(fileName);
         if (!code) continue;
         const priority = IMAGE_EXT_PRIORITY[getFileExtension(fileName)] || 0;
         const existing = items.get(code);
         if (existing && existing.priority >= priority) continue;
 
+        // Categoria: 1º pela planilha (prefixo do código), 2º pela subpasta, 3º o próprio prefixo
+        const sc = splitCode(code);
+        const sheetCat = sheetCats.get(normKey(sc.prefix));
+        const folder = parts.length > 1 && !/^miniaturas$/i.test(parts[0]) ? parts[0] : "";
+        let catKey, catName, catOrder = 1e6, catDesc = "";
+        if (sheetCat) { catKey = "pfx:" + normKey(sc.prefix); catName = sheetCat.name; catOrder = sheetCat.order; catDesc = sheetCat.desc; }
+        else if (folder) { catKey = folder; catName = prettifyCategory(folder); }
+        else { catKey = "pfx:" + normKey(sc.prefix); catName = sc.prefix || "Geral"; }
+
         items.set(code, {
-          code, catKey, category: prettifyCategory(catKey),
+          code, base: sc.base, prefix: sc.prefix, catKey, category: catName,
           url: path.split("/").map(encodeURIComponent).join("/"),
           priority, sizes: null
         });
-        if (!catMap.has(catKey)) catMap.set(catKey, { key: catKey, name: prettifyCategory(catKey) });
+        if (!catMap.has(catKey)) catMap.set(catKey, { key: catKey, name: catName, order: catOrder, desc: catDesc });
       }
 
-      const cats = Array.from(catMap.values()).sort((a, b) => a.key.localeCompare(b.key, "pt-BR", { numeric: true }));
+      const cats = Array.from(catMap.values()).sort((a, b) =>
+        a.order - b.order || a.key.localeCompare(b.key, "pt-BR", { numeric: true }));
       cats.forEach((cat, i) => { cat.color = pickCategoryColor(cat.name, i); cat.codes = []; });
       const catByKey = new Map(cats.map(c => [c.key, c]));
 
@@ -1926,6 +2087,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         const cat = catByKey.get(item.catKey);
         item.color = cat.color;
         cat.codes.push(item.code);
+        applySheetInfo(item, client);
       }
 
       state.items = new Map(sortedItems.map(i => [i.code, i]));
@@ -1933,6 +2095,117 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       state.codeIndex = new Map();
       let n = 0;
       cats.forEach(c => c.codes.forEach(code => state.codeIndex.set(code, n++)));
+    }
+
+    /* =====================================================================
+       PLANILHA DO GOOGLE (abas publicadas em CSV)
+         Categorias: prefixo | nome | descrição
+         Materiais:  material | especificação
+         Placas:     código | nome | materiais | descrição | palavras-chave | cliente
+       ===================================================================== */
+    async function loadSheets(client) {
+      const cfg = CONFIG.planilha || {};
+      const urls = [cfg.categorias, cfg.materiais, cfg.placas, ...(cfg.links || [])]
+        .filter((u, i, a) => u && a.indexOf(u) === i);
+      const get = async (url) => {
+        try {
+          const res = await fetch(url, { cache: "no-cache" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return csvToObjects(await res.text());
+        } catch (e) { console.warn("Planilha indisponível:", url, e); return []; }
+      };
+      // descobre qual aba é qual pelas colunas
+      let cats = [], mats = [], placas = [];
+      (await Promise.all(urls.map(get))).forEach(rows => {
+        if (!rows.length) return;
+        const cols = Object.keys(rows[0]);
+        const has = (...n) => n.some(x => cols.includes(normKey(x)));
+        if (has("codigo", "cod", "placa")) placas = placas.concat(rows);
+        else if (has("prefixo", "abreviacao", "sigla")) cats = cats.concat(rows);
+        else if (has("material")) mats = mats.concat(rows);
+      });
+      const sh = state.sheet;
+
+      cats.forEach((r, i) => {
+        const pfx = pick(r, "prefixo", "abreviacao", "codigo", "sigla");
+        const name = pick(r, "nome", "categoria");
+        if (!pfx) return;
+        sh.cats.set(normKey(pfx), { name: name || pfx, desc: pick(r, "descricao", "descrição"), order: i });
+      });
+      mats.forEach(r => {
+        const m = pick(r, "material", "nome");
+        if (m) sh.mats.set(normKey(m), { name: m.trim(), spec: pick(r, "especificacao", "descricao", "detalhes") });
+      });
+      placas.forEach(r => {
+        const code = pick(r, "codigo", "cod", "placa").toUpperCase();
+        if (!code) return;
+        const info = {
+          name: pick(r, "nome", "nome da placa"),
+          desc: pick(r, "descricao", "descricao da placa", "observacao"),
+          keywords: pick(r, "palavras-chave", "palavras chave", "palavraschave", "tags"),
+          materials: pick(r, "materiais", "material").split(/[;\n]/).map(x => x.trim()).filter(Boolean)
+        };
+        const cli = normKey(pick(r, "cliente"));
+        const sc = splitCode(code);
+        if (sc.client) sh.byFull.set(code, info);
+        else if (cli) sh.byClientBase.set(cli + "|" + sc.base, info);
+        else sh.byBase.set(sc.base, info);
+      });
+    }
+
+    function applySheetInfo(item, client) {
+      const sh = state.sheet;
+      const up = item.code.toUpperCase(), base = item.base.toUpperCase();
+      const info = sh.byFull.get(up) || sh.byClientBase.get(normKey(client) + "|" + base) || sh.byBase.get(base) || {};
+      item.name = info.name || "";
+      item.desc = info.desc || "";
+      item.keywords = info.keywords || "";
+      item.materials = (info.materials || []).map(m => {
+        const known = sh.mats.get(normKey(m));
+        return { name: known ? known.name : m, spec: known ? known.spec : "" };
+      });
+      item.search = normKey([item.code, item.base, item.name, item.category, item.desc, item.keywords,
+        item.materials.map(m => m.name).join(" ")].join(" "));
+    }
+    // Na tela o cliente vê o código sem o prefixo dele (PCI-A001); no pedido vai o código completo
+    function displayCode(codeOrItem) {
+      const it = typeof codeOrItem === "string" ? state.items.get(codeOrItem) : codeOrItem;
+      if (it) return it.base || it.code;
+      return typeof codeOrItem === "string" ? splitCode(codeOrItem).base : "";
+    }
+    function needsMaterialChoice(item) { return item.materials && item.materials.length > 1; }
+    function fixedMaterial(item) { return item.materials && item.materials.length === 1 ? item.materials[0].name : ""; }
+
+    // lê uma linha do CSV pelo nome da coluna (sem acento, sem maiúscula)
+    function pick(row, ...names) {
+      for (const n of names) { const v = row[normKey(n)]; if (v != null && String(v).trim() !== "") return String(v).trim(); }
+      return "";
+    }
+    function csvToObjects(text) {
+      const rows = parseCSV(text.replace(/^﻿/, ""));
+      if (!rows.length) return [];
+      const head = rows[0].map(h => normKey(h));
+      return rows.slice(1).filter(r => r.some(c => String(c).trim() !== "")).map(r => {
+        const o = {}; head.forEach((h, i) => { if (h) o[h] = r[i] != null ? r[i] : ""; }); return o;
+      });
+    }
+    // CSV com vírgula ou ponto e vírgula, aceita aspas e quebras de linha dentro de células
+    function parseCSV(text) {
+      const firstLine = text.split(/\r?\n/)[0] || "";
+      const sep = (firstLine.split(";").length > firstLine.split(",").length) ? ";" : ",";
+      const rows = []; let row = [], cell = "", q = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (q) {
+          if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+          else cell += ch;
+        } else if (ch === '"') q = true;
+        else if (ch === sep) { row.push(cell); cell = ""; }
+        else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+        else if (ch !== "\r") cell += ch;
+      }
+      if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+      return rows;
     }
 
     /* =====================================================================
@@ -1969,6 +2242,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
       state.items.forEach(item => {
         item.sizes = byCode.get(normKey(item.code))
+          || byCode.get(normKey(item.base)) || byCat.get(normKey(item.prefix))
           || byCat.get(normKey(item.catKey)) || byCat.get(normKey(item.category))
           || all || null;
       });
@@ -1993,13 +2267,20 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     function toNum(s) { const n = parseFloat(String(s).replace(",", ".")); return isFinite(n) ? n : NaN; }
     function fmtDim(n, sep = ",") { const r = Math.round(n * 10) / 10; return String(r).replace(".", sep); }
 
-    // Chave de uma linha do carrinho: "CODIGO" ou "CODIGO|20x30" ou "CODIGO|p:25x37.5"
-    function lineKey(code, sizeId) { return sizeId ? `${code}|${sizeId}` : code; }
-    function parseLineKey(key) {
-      const i = key.indexOf("|");
-      if (i === -1) return { code: key, sizeId: "" };
-      return { code: key.slice(0, i), sizeId: key.slice(i + 1) };
+    // Chave de uma linha do carrinho: "CODIGO" | "CODIGO|20x30" | "CODIGO|p:25x37.5|ACM" | "CODIGO||ACM"
+    // + 4º pedaço opcional: id da observação de uma versão personalizada ("CODIGO|20x30|ACM|n:abc")
+    function lineKey(code, sizeId, mat, nid) {
+      const m = String(mat || "").replace(/\|/g, "/");
+      if (nid) return `${code}|${sizeId || ""}|${m}|${nid}`;
+      if (!sizeId && !m) return code;
+      return m ? `${code}|${sizeId || ""}|${m}` : `${code}|${sizeId}`;
     }
+    function parseLineKey(key) {
+      const p = key.split("|");
+      return { code: p[0], sizeId: p[1] || "", mat: p[2] || "", nid: p[3] || "" };
+    }
+    function noteText(nid) { return nid ? (state.notes[nid] || "") : ""; }
+    function newNoteId() { return "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
     function sizeDims(sizeId) {
       const custom = sizeId.startsWith("p:");
       const m = sizeId.replace(/^p:/, "").match(/^([\d.]+)x([\d.]+)$/);
@@ -2060,7 +2341,10 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
     function initEventListeners() {
       btnHome.addEventListener("click", goHome);
-      searchInput.addEventListener("input", (e) => { state.searchQuery = e.target.value.trim().toLowerCase(); renderCatalog(); });
+      searchInput.addEventListener("input", (e) => { state.searchQuery = e.target.value.trim(); renderCatalog(); renderSuggestions(); });
+      searchInput.addEventListener("keydown", onSuggestKey);
+      searchInput.addEventListener("focus", renderSuggestions);
+      document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) closeSuggestions(); });
       onlySelectedCheck.addEventListener("change", (e) => { state.onlySelected = e.target.checked; renderCatalog(); });
 
       btnSendWhatsapp.addEventListener("click", () => trySend("whatsapp"));
@@ -2073,7 +2357,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       cartSelect.addEventListener("change", () => switchCart(cartSelect.value));
       $("btnNewCart").addEventListener("click", () => askName("Novo carrinho", suggestCartName(), (name) => { createCart(name, {}); showToast(`Carrinho "${name}" criado.`); }));
       $("btnRenameCart").addEventListener("click", () => { const c = activeCart(); askName("Renomear carrinho", c.name, (name) => { c.name = name; saveCarts(); renderCartSelect(); showToast("Carrinho renomeado."); }); });
-      $("btnDuplicateCart").addEventListener("click", () => { const c = activeCart(); askName("Duplicar carrinho", `${c.name} (cópia)`, (name) => { createCart(name, { ...c.items }); showToast(`Cópia "${name}" criada.`); }); });
+      $("btnDuplicateCart").addEventListener("click", () => { const c = activeCart(); askName("Duplicar carrinho", `${c.name} (cópia)`, (name) => { createCart(name, { ...c.items }, c.notes); showToast(`Cópia "${name}" criada.`); }); });
       $("btnDeleteCart").addEventListener("click", deleteActiveCart);
       $("btnNameOk").addEventListener("click", confirmName);
       $("nameForm").addEventListener("submit", (e) => { e.preventDefault(); confirmName(); });
@@ -2104,12 +2388,25 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       btnCloseMobileCart.addEventListener("click", closeMobileDrawer);
       orderBackdrop.addEventListener("click", closeMobileDrawer);
 
+      // Alterações na placa
+      $("btnToggleAlt").addEventListener("click", () => { altForm.classList.toggle("open"); if (altForm.classList.contains("open")) altText.focus(); });
+      altText.addEventListener("input", () => { $("altCount").textContent = `${altText.value.length}/${MAX_OBS}`; });
+      $("btnAddAlt").addEventListener("click", addAlteration);
+      $("btnTextOk").addEventListener("click", confirmText);
+      document.querySelectorAll("[data-open-newplate]").forEach(b => b.addEventListener("click", openNewPlate));
+      $("btnNewPlateOk").addEventListener("click", addNewPlate);
+      $("newPlateForm").addEventListener("input", (e) => { const f = e.target.closest(".f"); if (f) f.classList.remove("invalid"); });
+      $("textInput").addEventListener("input", () => $("textInput").closest(".f").classList.remove("invalid"));
+      [textModal, newPlateModal].forEach(m => m.addEventListener("click", (e) => { if (e.target === m) closeDialog(m); }));
+
       // Modal da placa
       modalCloseBtn.addEventListener("click", closeModal);
       imageModal.addEventListener("click", (e) => { if (e.target === imageModal) closeModal(); });
       window.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
-        if (nameModal.classList.contains("open")) closeDialog(nameModal);
+        if (textModal.classList.contains("open")) closeDialog(textModal);
+        else if (newPlateModal.classList.contains("open")) closeDialog(newPlateModal);
+        else if (nameModal.classList.contains("open")) closeDialog(nameModal);
         else if (emailModal.classList.contains("open")) closeDialog(emailModal);
         else if (customerModal.classList.contains("open")) closeDialog(customerModal);
         else closeModal();
@@ -2138,6 +2435,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       closeModal();
       closeMobileDrawer();
       if (state.client) setUrlClient(state.client);
+      closeSuggestions();
       if (state.searchQuery || state.onlySelected) {
         state.searchQuery = ""; state.onlySelected = false;
         searchInput.value = ""; onlySelectedCheck.checked = false;
@@ -2168,11 +2466,56 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
     function sectionId(catKey) { return "cat-" + catKey.normalize("NFD").replace(/[^\w]+/g, "-").toLowerCase(); }
 
+    // Busca: sem acento, sem maiúscula, todas as palavras em qualquer ordem
+    function searchWords() { return normKey(state.searchQuery).split(/\s+/).filter(Boolean); }
+    function matchesSearch(item, words) {
+      const hay = item.search || normKey(item.code + " " + item.category);
+      return words.every(w => hay.includes(w));
+    }
     function itemMatches(item) {
-      const q = state.searchQuery;
-      if (q && !item.code.toLowerCase().includes(q) && !item.category.toLowerCase().includes(q)) return false;
+      const words = searchWords();
+      if (words.length && !matchesSearch(item, words)) return false;
       if (state.onlySelected && !(qtyForCode(item.code) > 0)) return false;
       return true;
+    }
+
+    // Sugestões enquanto digita
+    let suggestIdx = -1;
+    function renderSuggestions() {
+      const words = searchWords();
+      suggestIdx = -1;
+      if (!words.length || words.join("").length < 2) { closeSuggestions(); return; }
+      const found = [];
+      for (const item of state.items.values()) {
+        if (matchesSearch(item, words)) found.push(item);
+        if (found.length >= 8) break;
+      }
+      if (!found.length) {
+        suggestBox.innerHTML = `<div class="suggest-item" style="cursor:default;"><span class="si-name">Nenhuma placa encontrada</span></div>`;
+        suggestBox.classList.add("open");
+        return;
+      }
+      suggestBox.innerHTML = found.map((it, i) => `
+        <div class="suggest-item" role="option" data-code="${escapeHtml(it.code)}" style="--cat:${it.color}">
+          <img src="${escapeHtml(it.url)}" alt="" loading="lazy">
+          <div style="min-width:0;"><div class="si-code">${escapeHtml(displayCode(it))}</div>${it.name ? `<div class="si-name">${escapeHtml(it.name)}</div>` : ""}</div>
+          <span class="si-cat">${escapeHtml(it.category)}</span>
+        </div>`).join("");
+      suggestBox.querySelectorAll("[data-code]").forEach(el => el.addEventListener("click", () => { closeSuggestions(); openModal(el.dataset.code); }));
+      suggestBox.classList.add("open");
+    }
+    function closeSuggestions() { suggestBox.classList.remove("open"); suggestIdx = -1; }
+    function onSuggestKey(e) {
+      const els = Array.from(suggestBox.querySelectorAll("[data-code]"));
+      if (!suggestBox.classList.contains("open") || !els.length) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        suggestIdx = (suggestIdx + (e.key === "ArrowDown" ? 1 : -1) + els.length) % els.length;
+        els.forEach((el, i) => el.classList.toggle("active", i === suggestIdx));
+      } else if (e.key === "Enter") {
+        const el = els[suggestIdx >= 0 ? suggestIdx : 0];
+        if (el) { e.preventDefault(); closeSuggestions(); openModal(el.dataset.code); }
+      } else if (e.key === "Escape") closeSuggestions();
     }
 
     function renderCatalog() {
@@ -2193,6 +2536,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             <span class="cat-selected" data-cat-selected></span>
             <span class="cat-count">${items.length} ${items.length === 1 ? "placa" : "placas"}</span>
           </div>
+          ${cat.desc ? `<p class="cat-desc">${escapeHtml(cat.desc)}</p>` : ""}
           <div class="cards-grid"></div>`;
         const grid = section.querySelector(".cards-grid");
         items.forEach(item => grid.appendChild(createPlateCard(item)));
@@ -2233,8 +2577,12 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       card.dataset.code = item.code;
       card.style.setProperty("--cat", item.color);
 
-      const controls = item.sizes
-        ? `<button type="button" class="btn-choose-size">Escolher tamanho</button>`
+      const needsChoice = item.sizes || needsMaterialChoice(item);
+      const chooseLabel = item.sizes && needsMaterialChoice(item) ? "Escolher opções"
+        : item.sizes ? "Escolher tamanho" : "Escolher material";
+      const matLine = needsMaterialChoice(item) ? `${item.materials.length} materiais` : fixedMaterial(item);
+      const controls = needsChoice
+        ? `<button type="button" class="btn-choose-size">${chooseLabel}</button>`
         : `<div class="qty-stepper">
             <button type="button" class="step-btn btn-minus" aria-label="Diminuir quantidade de ${escapeHtml(item.code)}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -2255,7 +2603,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           <img class="thumb-img" data-src="${escapeHtml(item.url)}" alt="Placa ${escapeHtml(item.code)}">
         </div>
         <div class="plate-details">
-          <div class="plate-code-line"><span class="plate-code">${escapeHtml(item.code)}</span></div>
+          <div class="plate-code-line"><span class="plate-code" title="${escapeHtml(item.code)}">${escapeHtml(displayCode(item))}</span></div>
+          ${item.name ? `<div class="plate-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>` : ""}
+          ${matLine ? `<div class="plate-mat" title="${escapeHtml(item.materials.map(m => m.name).join(", "))}">${escapeHtml(matLine)}</div>` : ""}
                     ${controls}
         </div>`;
 
@@ -2263,17 +2613,18 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       thumbWrap.addEventListener("click", () => openModal(item.code));
       thumbWrap.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(item.code); } });
 
-      if (item.sizes) {
+      if (needsChoice) {
         card.querySelector(".btn-choose-size").addEventListener("click", () => openModal(item.code));
       } else {
+        const key = lineKey(item.code, "", fixedMaterial(item));
         const input = card.querySelector(".qty-input");
-        card.querySelector(".btn-minus").addEventListener("click", () => setQuantity(item.code, Math.max(0, (state.order.get(item.code) || 0) - 1)));
-        card.querySelector(".btn-plus").addEventListener("click", () => setQuantity(item.code, (state.order.get(item.code) || 0) + 1));
-        input.addEventListener("change", (e) => { const v = parseInt(e.target.value, 10); setQuantity(item.code, isNaN(v) ? 0 : Math.max(0, v)); });
+        card.querySelector(".btn-minus").addEventListener("click", () => setQuantity(key, Math.max(0, (state.order.get(key) || 0) - 1)));
+        card.querySelector(".btn-plus").addEventListener("click", () => setQuantity(key, (state.order.get(key) || 0) + 1));
+        input.addEventListener("change", (e) => { const v = parseInt(e.target.value, 10); setQuantity(key, isNaN(v) ? 0 : Math.max(0, v)); });
         input.addEventListener("wheel", (e) => {
           if (document.activeElement !== input) return;
           e.preventDefault();
-          setQuantity(item.code, Math.max(0, (state.order.get(item.code) || 0) + (e.deltaY < 0 ? 1 : -1)));
+          setQuantity(key, Math.max(0, (state.order.get(key) || 0) + (e.deltaY < 0 ? 1 : -1)));
         }, { passive: false });
       }
       return card;
@@ -2317,7 +2668,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           const fi = item && item.sizes ? item.sizes.fixed.findIndex(f => f.id === sizeId) : -1;
           s = fi >= 0 ? fi + 1 : 500;
         }
-        return [base, s, key];
+        const pk = parseLineKey(key);
+        return [base, s + (pk.nid ? 1000 : 0), (pk.mat || "") + "|" + noteText(pk.nid) + "|" + key];
       };
       return entries.sort((a, b) => {
         const pa = pos(a[0]), pb = pos(b[0]);
@@ -2331,8 +2683,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const catCount = new Map();
       entries.forEach(([key, qty]) => {
         totalPlates += qty;
-        const item = state.items.get(parseLineKey(key).code);
-        const cat = item ? item.category : "Outros";
+        const pc = parseLineKey(key).code;
+        const item = state.items.get(pc);
+        const cat = item ? item.category : pc === COD_PERSONALIZADA ? "Placa nova" : "Outros";
         catCount.set(cat, (catCount.get(cat) || 0) + qty);
       });
 
@@ -2357,16 +2710,22 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         orderEmptyState.style.display = "none";
         const frag = document.createDocumentFragment();
         entries.forEach(([key, qty]) => {
-          const { code, sizeId } = parseLineKey(key);
-          const item = state.items.get(code) || { code, category: "Não está mais no catálogo", url: "", color: "#94a3b8" };
+          const { code, sizeId, mat, nid } = parseLineKey(key);
+          const isNew = code === COD_PERSONALIZADA;
+          const item = state.items.get(code) || (isNew
+            ? { code, name: "Placa fora do catálogo", category: "Personalizada", url: "", color: "#f59e0b" }
+            : { code, category: "Não está mais no catálogo", url: "", color: "#94a3b8" });
           const row = document.createElement("div");
-          row.className = "order-item";
+          row.className = "order-item" + (nid || isNew ? " is-custom" : "");
           row.style.setProperty("--cat", item.color);
           row.innerHTML = `
-            <img class="order-thumb-mini" src="${item.url ? escapeHtml(item.url) : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'/%3E"}" alt="" loading="lazy">
+            ${isNew ? `<div class="newplate-thumb">✏️</div>` : `<img class="order-thumb-mini" src="${item.url ? escapeHtml(item.url) : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'/%3E"}" alt="" loading="lazy">`}
             <div class="order-item-info">
-              <div class="order-item-code">${escapeHtml(code)}</div>
-              ${sizeId ? `<div class="order-item-size">${escapeHtml(sizeLabel(sizeId))}</div>` : ""}
+              <div class="order-item-code" title="${escapeHtml(code)}">${isNew ? "PLACA NOVA" : escapeHtml(displayCode(code))}</div>
+              ${item.name ? `<div class="order-item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>` : ""}
+              ${sizeId ? `<div class="order-item-size">${escapeHtml(isNew ? sizeLabel(sizeId).replace(" (personalizado)", "") : sizeLabel(sizeId))}</div>` : ""}
+              ${mat ? `<div class="order-item-mat">${escapeHtml(mat)}</div>` : ""}
+              ${nid ? `<div class="order-item-alt">✏️ ${escapeHtml(noteText(nid))}<button type="button" data-edit-note>editar</button></div>` : ""}
               <div class="order-item-cat">${escapeHtml(item.category)}</div>
             </div>
             <div class="order-item-stepper">
@@ -2380,6 +2739,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           row.querySelector(".btn-order-minus").onclick = () => setQuantity(key, Math.max(0, qty - 1));
           row.querySelector(".btn-order-plus").onclick = () => setQuantity(key, qty + 1);
           row.querySelector(".order-item-remove").onclick = () => setQuantity(key, 0);
+          const ed = row.querySelector("[data-edit-note]");
+          if (ed) ed.onclick = () => editNote(key);
           frag.appendChild(row);
         });
         orderList.appendChild(frag);
@@ -2391,6 +2752,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       if (state.order.size === 0) return;
       if (confirm(`Esvaziar o carrinho "${activeCart().name}"? Todas as quantidades dele serão zeradas.`)) {
         state.order.clear();
+        state.notes = {};
         persistActiveCart();
         renderCatalog();
         renderOrder();
@@ -2427,11 +2789,16 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       state.carts.activeId = cart.id;
       state.order = new Map();
       Object.entries(cart.items || {}).forEach(([k, v]) => { const n = parseInt(v, 10); if (n > 0) state.order.set(k, n); });
+      state.notes = Object.assign({}, cart.notes || {});
     }
 
     function persistActiveCart() {
       const cart = activeCart();
       cart.items = Object.fromEntries(state.order.entries());
+      // guarda só as observações que ainda estão em uso
+      const used = {};
+      state.order.forEach((q, k) => { const nid = parseLineKey(k).nid; if (nid && state.notes[nid] != null) used[nid] = state.notes[nid]; });
+      cart.notes = used;
       cart.updated = Date.now();
       saveCarts();
     }
@@ -2466,9 +2833,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       showToast(`Carrinho "${activeCart().name}" aberto.`);
     }
 
-    function createCart(name, items) {
+    function createCart(name, items, notes) {
       persistActiveCart();
-      const cart = { id: newId(), name, items, updated: Date.now() };
+      const cart = { id: newId(), name, items, notes: Object.assign({}, notes || {}), updated: Date.now() };
       state.carts.list.push(cart);
       state.carts.activeId = cart.id;
       loadActiveIntoOrder();
@@ -2525,11 +2892,31 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     function openModal(code) {
       const item = state.items.get(code);
       if (!item) return;
-      state.modal = { code, sizeId: null, ratio: 1 };
-      modalCode.textContent = item.code;
+      state.modal = { code, sizeId: null, mat: fixedMaterial(item), ratio: 1 };
+      modalCode.textContent = displayCode(item);
+      modalCode.title = item.code;
       modalCat.textContent = item.category;
       modalImg.src = item.url;
       modalImg.alt = `Placa ${item.code}`;
+
+      // nome, descrição e material único
+      const fm = !needsMaterialChoice(item) && item.materials && item.materials[0];
+      modalInfo.innerHTML =
+        (item.name ? `<div class="mi-name">${escapeHtml(item.name)}</div>` : "") +
+        (item.desc ? `<div class="mi-desc">${escapeHtml(item.desc)}</div>` : "") +
+        (fm ? `<div class="mi-mat"><strong>Material:</strong> ${escapeHtml(fm.name)}${fm.spec ? `<br><small>${escapeHtml(fm.spec)}</small>` : ""}</div>` : "");
+
+      // passos numerados: material -> tamanho -> quantidade
+      let step = 1;
+      if (needsMaterialChoice(item)) {
+        matPicker.style.display = "";
+        $("matTitle").textContent = `${step++}. Escolha o material`;
+        renderMaterialOptions();
+      } else {
+        matPicker.style.display = "none";
+      }
+      if (item.sizes) $("sizeTitle").innerHTML = `${step++}. Escolha o tamanho <small>(largura × altura)</small>`;
+      state.modal.qtyStep = step;
 
       if (item.sizes) {
         sizePicker.style.display = "";
@@ -2542,7 +2929,10 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         sizePicker.style.display = "none";
         state.modal.sizeId = "";
       }
+      altForm.classList.remove("open");
+      altText.value = ""; altQty.value = 1; $("altCount").textContent = `0/${MAX_OBS}`;
       updateModalQtyUI();
+      closeSuggestions();
       imageModal.classList.add("open");
       document.body.style.overflow = "hidden";
       modalCloseBtn.focus();
@@ -2552,7 +2942,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const item = state.items.get(state.modal.code);
       sizeOptions.innerHTML = "";
       item.sizes.fixed.forEach(f => {
-        const q = state.order.get(lineKey(item.code, f.id)) || 0;
+        const q = state.order.get(lineKey(item.code, f.id, state.modal.mat)) || 0;
         const b = document.createElement("button");
         b.type = "button";
         b.className = "size-opt" + (state.modal.sizeId === f.id ? " active" : "");
@@ -2577,6 +2967,27 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       }
     }
 
+    function renderMaterialOptions() {
+      const item = state.items.get(state.modal.code);
+      matOptions.innerHTML = "";
+      item.materials.forEach(m => {
+        const q = qtyForCodeMat(item.code, m.name);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "size-opt" + (state.modal.mat === m.name ? " active" : "");
+        b.innerHTML = `${escapeHtml(m.name)}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
+        b.onclick = () => { state.modal.mat = m.name; renderMaterialOptions(); updateModalQtyUI(); };
+        matOptions.appendChild(b);
+      });
+      const sel = item.materials.find(m => m.name === state.modal.mat);
+      matSpec.textContent = sel && sel.spec ? sel.spec : "";
+    }
+    function qtyForCodeMat(code, mat) {
+      let t = 0;
+      state.order.forEach((q, k) => { const p = parseLineKey(k); if (p.code === code && p.mat === mat) t += q; });
+      return t;
+    }
+
     function customSizeIdFromInputs() {
       const w = toNum(customW.value), h = toNum(customH.value);
       if (!(w > 0) || !(h > 0)) return null;
@@ -2598,11 +3009,12 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     }
 
     function currentModalKey() {
-      const { code, sizeId } = state.modal;
+      const { code, sizeId, mat } = state.modal;
       if (!code) return null;
       const item = state.items.get(code);
-      if (item.sizes) return sizeId ? lineKey(code, sizeId) : null;
-      return code;
+      if (needsMaterialChoice(item) && !mat) return null;
+      if (item.sizes && !sizeId) return null;
+      return lineKey(code, item.sizes ? sizeId : "", mat);
     }
 
     function updateModalQtyUI() {
@@ -2611,32 +3023,137 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const item = state.items.get(code);
       const key = currentModalKey();
       modalQtyRow.classList.toggle("locked", !key);
+      const choosing = item.sizes || needsMaterialChoice(item);
       if (!key) {
-        modalQtyHint.textContent = customSize.classList.contains("open")
-          ? "Digite a largura ou a altura para liberar a quantidade."
-          : "Escolha um tamanho acima para definir a quantidade.";
+        modalQtyHint.textContent = needsMaterialChoice(item) && !state.modal.mat
+          ? "Escolha o material acima para definir a quantidade."
+          : customSize.classList.contains("open")
+            ? "Digite a largura ou a altura para liberar a quantidade."
+            : "Escolha um tamanho acima para definir a quantidade.";
         modalQtyInput.value = 0;
       } else {
-        modalQtyHint.textContent = item.sizes ? `2. Quantidade (${sizeLabel(state.modal.sizeId)}):` : "Quantidade:";
+        const opts = [item.sizes ? sizeLabel(state.modal.sizeId) : "", needsMaterialChoice(item) ? state.modal.mat : ""].filter(Boolean).join(" · ");
+        modalQtyHint.textContent = choosing ? `${state.modal.qtyStep}. Quantidade (${opts}):` : "Quantidade:";
         modalQtyInput.value = state.order.get(key) || 0;
       }
-      if (item.sizes) {
-        const lines = orderedEntries().filter(([k]) => parseLineKey(k).code === code && parseLineKey(k).sizeId);
+      renderAltList();
+      if (choosing) {
+        const lines = orderedEntries().filter(([k]) => parseLineKey(k).code === code && !parseLineKey(k).nid);
         modalVariants.textContent = lines.length
-          ? "No carrinho: " + lines.map(([k, q]) => `${q}× ${sizeLabel(parseLineKey(k).sizeId)}`).join(" · ")
+          ? "No carrinho: " + lines.map(([k, q]) => {
+              const p = parseLineKey(k);
+              return `${q}× ` + [p.sizeId ? sizeLabel(p.sizeId) : "", p.mat].filter(Boolean).join(" · ");
+            }).join("  |  ")
           : "";
-        if (sizeOptions.children.length) {
+        if (item.sizes && sizeOptions.children.length) {
           // atualiza os contadores nos botões sem perder o foco dos campos
           Array.from(sizeOptions.querySelectorAll(".size-opt")).forEach((b, i) => {
             const f = item.sizes.fixed[i];
             if (!f) return;
-            const q = state.order.get(lineKey(code, f.id)) || 0;
+            const q = state.order.get(lineKey(code, f.id, state.modal.mat)) || 0;
             b.innerHTML = `${fmtDim(f.w)} × ${fmtDim(f.h)} cm${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
+          });
+        }
+        if (needsMaterialChoice(item)) {
+          Array.from(matOptions.querySelectorAll(".size-opt")).forEach((b, i) => {
+            const m = item.materials[i]; if (!m) return;
+            const q = qtyForCodeMat(code, m.name);
+            b.innerHTML = `${escapeHtml(m.name)}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
           });
         }
       } else {
         modalVariants.textContent = "";
       }
+    }
+
+    /* ---------- Versões com alteração ---------- */
+    function addAlteration() {
+      const text = altText.value.trim().replace(/\s+/g, " ");
+      if (!text) { altText.focus(); showToast("Descreva a alteração."); return; }
+      const base = currentModalKey();
+      if (!base) { showToast("Escolha primeiro o material/tamanho da placa."); return; }
+      const qty = Math.max(1, parseInt(altQty.value, 10) || 1);
+      const { code, sizeId, mat } = parseLineKey(base);
+      const nid = newNoteId();
+      state.notes[nid] = text.slice(0, MAX_OBS);
+      setQuantity(lineKey(code, sizeId, mat, nid), qty);
+      altText.value = ""; altQty.value = 1; $("altCount").textContent = `0/${MAX_OBS}`;
+      showToast("Versão com alteração adicionada ao carrinho.");
+    }
+
+    function renderAltList() {
+      const code = state.modal.code;
+      if (!code) return;
+      const lines = orderedEntries().filter(([k]) => { const p = parseLineKey(k); return p.code === code && p.nid; });
+      altList.innerHTML = lines.map(([k, q]) => {
+        const p = parseLineKey(k);
+        const opts = [p.sizeId ? sizeLabel(p.sizeId) : "", p.mat].filter(Boolean).join(" · ");
+        return `<div class="alt-item" data-key="${escapeHtml(k)}">✏️
+          <div class="ai-text"><strong>${q}×</strong> ${escapeHtml(noteText(p.nid))}${opts ? `<br><small>${escapeHtml(opts)}</small>` : ""}</div>
+          <button type="button" data-act="edit" title="Editar">✎</button>
+          <button type="button" data-act="del" title="Remover">🗑</button>
+        </div>`;
+      }).join("");
+      altList.querySelectorAll(".alt-item").forEach(el => {
+        const k = el.dataset.key;
+        el.querySelector('[data-act="edit"]').onclick = () => editNote(k);
+        el.querySelector('[data-act="del"]').onclick = () => setQuantity(k, 0);
+      });
+    }
+
+    function editNote(key) {
+      const p = parseLineKey(key);
+      askText(p.code === COD_PERSONALIZADA ? "Editar descrição da placa" : "Editar alteração", noteText(p.nid), (txt) => {
+        state.notes[p.nid] = txt;
+        persistActiveCart();
+        renderOrder();
+        renderAltList();
+        renderQuoteInfo();
+        showToast("Alteração atualizada.");
+      });
+    }
+
+    function askText(title, value, onOk) {
+      $("textModalTitle").textContent = title;
+      const inp = $("textInput");
+      inp.value = value || "";
+      inp.closest(".f").classList.remove("invalid");
+      state.textDialog = onOk;
+      openDialog(textModal);
+      setTimeout(() => inp.focus(), 50);
+    }
+    function confirmText() {
+      const inp = $("textInput");
+      const v = inp.value.trim().replace(/\s+/g, " ").slice(0, MAX_OBS);
+      if (!v) { inp.closest(".f").classList.add("invalid"); inp.focus(); return; }
+      const cb = state.textDialog; state.textDialog = null;
+      closeDialog(textModal);
+      if (cb) cb(v);
+    }
+
+    /* ---------- Placa fora do catálogo ---------- */
+    function openNewPlate() {
+      closeMobileDrawer();
+      const sel = $("npMat");
+      const mats = Array.from(state.sheet.mats.values()).map(m => m.name);
+      sel.innerHTML = `<option value="">Não sei / o vendedor indica</option>` + mats.map(m => `<option>${escapeHtml(m)}</option>`).join("");
+      ["npDesc", "npW", "npH"].forEach(id => { $(id).value = ""; $(id).closest(".f").classList.remove("invalid"); });
+      $("npQty").value = 1;
+      openDialog(newPlateModal);
+      setTimeout(() => $("npDesc").focus(), 50);
+    }
+    function addNewPlate() {
+      const desc = $("npDesc").value.trim().replace(/\s+/g, " ").slice(0, MAX_OBS);
+      const w = toNum($("npW").value), h = toNum($("npH").value);
+      const q = parseInt($("npQty").value, 10);
+      const bad = { npDesc: !desc, npW: !(w > 0), npH: !(h > 0), npQty: !(q > 0) };
+      Object.entries(bad).forEach(([id, b]) => $(id).closest(".f").classList.toggle("invalid", b));
+      if (Object.values(bad).some(Boolean)) return;
+      const nid = newNoteId();
+      state.notes[nid] = desc;
+      setQuantity(lineKey(COD_PERSONALIZADA, `p:${fmtDim(w, ".")}x${fmtDim(h, ".")}`, $("npMat").value, nid), q);
+      closeDialog(newPlateModal);
+      showToast("Placa fora do catálogo adicionada ao carrinho.");
     }
 
     function changeModalQty(delta) {
@@ -2647,14 +3164,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
     function closeModal() {
       imageModal.classList.remove("open");
-      if (!customerModal.classList.contains("open") && !nameModal.classList.contains("open")) document.body.style.overflow = "";
-      state.modal = { code: null, sizeId: null, ratio: 1 };
+      if (![customerModal, nameModal, emailModal, textModal, newPlateModal].some(m => m.classList.contains("open"))) document.body.style.overflow = "";
+      state.modal = { code: null, sizeId: null, mat: "", ratio: 1 };
     }
 
     function openDialog(el) { el.classList.add("open"); document.body.style.overflow = "hidden"; }
     function closeDialog(el) {
       el.classList.remove("open");
-      if (![imageModal, customerModal, nameModal, emailModal].some(m => m.classList.contains("open"))) document.body.style.overflow = "";
+      if (![imageModal, customerModal, nameModal, emailModal, textModal, newPlateModal].some(m => m.classList.contains("open"))) document.body.style.overflow = "";
     }
 
     /* =====================================================================
@@ -2846,7 +3363,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     }
     function quoteFingerprint() {
       const c = state.customer || {};
-      const str = JSON.stringify([orderedEntries(), c.name, c.doc, c.bill, c.same, c.same ? null : c.ship, c.notes]);
+      const str = JSON.stringify([orderedEntries().map(([k, q]) => [k, q, noteText(parseLineKey(k).nid)]), c.name, c.doc, c.bill, c.same, c.same ? null : c.ship, c.notes]);
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
       return (h >>> 0).toString(36);
@@ -2902,12 +3419,33 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         `${b("Entrega:")} ${c.same ? "mesmo endereço do faturamento" : formatAddr(c.ship)}`
       ];
       if (c.notes) lines.push(`${b("Observações:")} ${c.notes}`);
+      const nCustom = countCustomLines();
+      if (nCustom) lines.push("", b(`ATENÇÃO: ${nCustom} ${nCustom === 1 ? "item com alteração/personalização" : "itens com alteração/personalização"} (OBS no fim da linha)`));
       lines.push("", b(`Itens (${total} ${total === 1 ? "placa" : "placas"}):`));
-      entries.forEach(([key, qty]) => {
-        const { code, sizeId } = parseLineKey(key);
-        lines.push(sizeId ? `${code};${qty};${sizeMacro(sizeId)}${sizeId.startsWith("p:") ? " (personalizado)" : ""}` : `${code};${qty}`);
-      });
+      entries.forEach(([key, qty]) => lines.push(macroLine(key, qty)));
       return lines.join("\n");
+    }
+
+    // Linha para a macro do Corel: CODIGO;QTD;TAMANHO;MATERIAL;Nome  (campos vazios no meio ficam ";;")
+    // 6º campo = observação da alteração ("OBS: ...")
+    function macroLine(key, qty) {
+      const { code, sizeId, mat, nid } = parseLineKey(key);
+      const item = state.items.get(code);
+      const isNew = code === COD_PERSONALIZADA;
+      const clean = (t) => String(t || "").replace(/[;\r\n]+/g, " ").trim();
+      const obs = clean(noteText(nid));
+      const f = [code, String(qty),
+        sizeId ? sizeMacro(sizeId) + (sizeId.startsWith("p:") && !isNew ? " (personalizado)" : "") : "",
+        clean(mat),
+        isNew ? "Placa fora do catálogo" : clean(item && item.name),
+        obs ? "OBS: " + obs : ""];
+      while (f.length > 2 && !f[f.length - 1]) f.pop();
+      return f.join(";");
+    }
+    function countCustomLines() {
+      let n = 0;
+      state.order.forEach((q, k) => { const p = parseLineKey(k); if (p.nid || p.code === COD_PERSONALIZADA) n++; });
+      return n;
     }
 
     function emailSubject() {
@@ -2986,11 +3524,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
     function downloadCsv() {
       if (state.order.size === 0) { alert("Este carrinho está vazio. Adicione placas antes de baixar o CSV."); return; }
-      const rows = ["codigo;quantidade;tamanho;categoria"];
+      const rows = ["codigo;quantidade;tamanho;material;nome;categoria;observacao"];
+      const clean = (t) => String(t || "").replace(/[;\r\n]+/g, " ").trim();
       orderedEntries().forEach(([key, qty]) => {
-        const { code, sizeId } = parseLineKey(key);
+        const { code, sizeId, mat, nid } = parseLineKey(key);
         const item = state.items.get(code);
-        rows.push(`${code};${qty};${sizeId ? sizeMacro(sizeId) + (sizeId.startsWith("p:") ? " (personalizado)" : "") : ""};${item ? item.category : ""}`);
+        const isNew = code === COD_PERSONALIZADA;
+        rows.push([code, qty, sizeId ? sizeMacro(sizeId) + (sizeId.startsWith("p:") && !isNew ? " (personalizado)" : "") : "",
+          clean(mat), isNew ? "Placa fora do catálogo" : clean(item && item.name), item ? item.category : "", clean(noteText(nid))].join(";"));
       });
       const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);

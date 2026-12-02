@@ -1,0 +1,15 @@
+# Arquivos que NUNCA devem ir para o GitHub (o site é público!)
+# Vetores / arquivos de produção
+*.pdf
+*.PDF
+*.cdr
+*.CDR
+*.ai
+*.eps
+**/PDF/
+# Registros da exportação do Corel
+LOG_EXPORT.txt
+**/LOG_EXPORT.txt
+# Lixo do Windows
+Thumbs.db
+desktop.ini
