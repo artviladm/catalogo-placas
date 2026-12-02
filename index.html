@@ -2174,6 +2174,23 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       return typeof codeOrItem === "string" ? splitCode(codeOrItem).base : "";
     }
     function needsMaterialChoice(item) { return item.materials && item.materials.length > 1; }
+
+    // Tamanhos virados conforme o formato da placa (miniatura deitada -> largura maior que altura)
+    function orientedSizes(item) {
+      if (!item || !item.sizes) return [];
+      const land = item.iw && item.ih && item.iw > item.ih * 1.02;
+      const port = item.iw && item.ih && item.ih > item.iw * 1.02;
+      return item.sizes.fixed.map(f => {
+        if ((land && f.w < f.h) || (port && f.w > f.h))
+          return { id: `${fmtDim(f.h, ".")}x${fmtDim(f.w, ".")}`, w: f.h, h: f.w };
+        return f;
+      });
+    }
+    function artRatio(item) {
+      if (item && item.iw && item.ih) return item.iw / item.ih;
+      const o = orientedSizes(item);
+      return o.length ? o[0].w / o[0].h : 1;
+    }
     function fixedMaterial(item) { return item.materials && item.materials.length === 1 ? item.materials[0].name : ""; }
 
     // lê uma linha do CSV pelo nome da coluna (sem acento, sem maiúscula)
@@ -2330,7 +2347,13 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           const src = img.dataset.src;
           if (src) {
             img.src = src;
-            img.onload = () => { img.classList.add("loaded"); const ph = img.parentElement.querySelector(".thumb-loading-ph"); if (ph) ph.style.display = "none"; };
+            img.onload = () => {
+              img.classList.add("loaded");
+              const ph = img.parentElement.querySelector(".thumb-loading-ph"); if (ph) ph.style.display = "none";
+              const card = img.closest(".plate-card");
+              const it = card && state.items.get(card.dataset.code);
+              if (it && img.naturalWidth && img.naturalHeight) { it.iw = img.naturalWidth; it.ih = img.naturalHeight; }
+            };
             img.onerror = () => { img.classList.add("thumb-error"); const ph = img.parentElement.querySelector(".thumb-loading-ph"); if (ph) ph.textContent = "Sem miniatura"; };
             delete img.dataset.src;
           }
@@ -2422,9 +2445,17 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       customW.addEventListener("input", () => onCustomInput("w"));
       customH.addEventListener("input", () => onCustomInput("h"));
       modalImg.addEventListener("load", () => {
-        const sizes = state.modal.code && state.items.get(state.modal.code).sizes;
-        if (sizes && !sizes.fixed.length && modalImg.naturalWidth && modalImg.naturalHeight) {
-          state.modal.ratio = modalImg.naturalWidth / modalImg.naturalHeight;
+        const item = state.modal.code && state.items.get(state.modal.code);
+        if (!item || !modalImg.naturalWidth || !modalImg.naturalHeight) return;
+        const changed = item.iw !== modalImg.naturalWidth || item.ih !== modalImg.naturalHeight;
+        item.iw = modalImg.naturalWidth; item.ih = modalImg.naturalHeight;
+        state.modal.ratio = artRatio(item);
+        if (changed && item.sizes) {
+          // se o tamanho escolhido mudou de orientação, pede para escolher de novo
+          const ids = orientedSizes(item).map(f => f.id);
+          if (state.modal.sizeId && !state.modal.sizeId.startsWith("p:") && !ids.includes(state.modal.sizeId)) state.modal.sizeId = null;
+          renderSizeOptions();
+          updateModalQtyUI();
         }
       });
 
@@ -2665,7 +2696,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         const item = state.items.get(code);
         let s = 0;
         if (sizeId) {
-          const fi = item && item.sizes ? item.sizes.fixed.findIndex(f => f.id === sizeId) : -1;
+          const fi = item && item.sizes ? orientedSizes(item).findIndex(f => f.id === sizeId) : -1;
           s = fi >= 0 ? fi + 1 : 500;
         }
         const pk = parseLineKey(key);
@@ -2920,8 +2951,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
       if (item.sizes) {
         sizePicker.style.display = "";
-        if (item.sizes.fixed.length) state.modal.ratio = item.sizes.fixed[0].w / item.sizes.fixed[0].h;
-        else if (modalImg.complete && modalImg.naturalWidth) state.modal.ratio = modalImg.naturalWidth / modalImg.naturalHeight;
+        if (modalImg.complete && modalImg.naturalWidth) { item.iw = modalImg.naturalWidth; item.ih = modalImg.naturalHeight; }
+        state.modal.ratio = artRatio(item);
         customW.value = ""; customH.value = "";
         customSize.classList.remove("open");
         renderSizeOptions();
@@ -2941,7 +2972,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     function renderSizeOptions() {
       const item = state.items.get(state.modal.code);
       sizeOptions.innerHTML = "";
-      item.sizes.fixed.forEach(f => {
+      orientedSizes(item).forEach(f => {
         const q = state.order.get(lineKey(item.code, f.id, state.modal.mat)) || 0;
         const b = document.createElement("button");
         b.type = "button";
@@ -3048,7 +3079,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         if (item.sizes && sizeOptions.children.length) {
           // atualiza os contadores nos botões sem perder o foco dos campos
           Array.from(sizeOptions.querySelectorAll(".size-opt")).forEach((b, i) => {
-            const f = item.sizes.fixed[i];
+            const f = orientedSizes(item)[i];
             if (!f) return;
             const q = state.order.get(lineKey(code, f.id, state.modal.mat)) || 0;
             b.innerHTML = `${fmtDim(f.w)} × ${fmtDim(f.h)} cm${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
