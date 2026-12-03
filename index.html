@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <!-- Pede para Google, Bing e outros buscadores NÃO mostrarem este catálogo nem as imagens nas pesquisas -->
   <meta name="robots" content="noindex, nofollow, noimageindex, noarchive">
   <meta name="googlebot" content="noindex, nofollow, noimageindex, noarchive">
@@ -1308,6 +1308,20 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     .btn-choose-size { font-size: 0.66rem; line-height: 1.2; }
     @media (max-width: 640px) { .modal-img { max-height: 30vh; } .modal-body { min-height: 0; padding: 0.6rem; } .modal-backdrop { padding: 0.75rem; } }
     .name-box .form-body { gap: 0.5rem; }
+    /* ===== v10: janelas no celular (teclado aberto) ===== */
+    .modal-backdrop { top: var(--vvt, 0px); height: var(--vvh, auto); }
+    .modal-box { max-height: min(90vh, 100%); }
+    .form-body { flex: 1 1 auto; min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .modal-header, .form-actions { flex-shrink: 0; }
+    @media (max-width: 640px) {
+      .modal-backdrop { padding: 0.5rem; }
+      .modal-box { max-height: 100%; }
+      #newPlateForm .form-grid .s2 { grid-column: span 2; }
+      #newPlateForm .form-alert { font-size: 0.74rem; padding: 0.45rem 0.6rem; }
+      #newPlateModal .form-actions { flex-direction: row-reverse; }
+      #newPlateModal .form-actions > button { width: auto; flex: 1 1 0 !important; }
+      #newPlateModal .form-actions > .btn-outline { flex: 0 0 auto !important; padding-left: 1rem; padding-right: 1rem; }
+    }
     /* ===== v7: alterações / placa fora do catálogo ===== */
     .alt-box { border-top: 1px dashed var(--border); padding-top: 0.6rem; display: flex; flex-direction: column; gap: 0.5rem; }
     .alt-toggle { align-self: flex-start; border: 0; background: none; padding: 0; color: #b45309; font-weight: 700; font-size: 0.82rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -3171,7 +3185,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       ["npDesc", "npW", "npH"].forEach(id => { $(id).value = ""; $(id).closest(".f").classList.remove("invalid"); });
       $("npQty").value = 1;
       openDialog(newPlateModal);
-      setTimeout(() => $("npDesc").focus(), 50);
+      if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => $("npDesc").focus(), 50);
     }
     function addNewPlate() {
       const desc = $("npDesc").value.trim().replace(/\s+/g, " ").slice(0, MAX_OBS);
@@ -3199,6 +3213,18 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       state.modal = { code: null, sizeId: null, mat: "", ratio: 1 };
     }
 
+    /* v10: acompanha a área visível da tela (teclado do celular) */
+    (function () {
+      const vv = window.visualViewport; if (!vv) return;
+      const root = document.documentElement;
+      const sync = () => { root.style.setProperty("--vvh", vv.height + "px"); root.style.setProperty("--vvt", vv.offsetTop + "px"); };
+      vv.addEventListener("resize", sync); vv.addEventListener("scroll", sync); sync();
+      document.addEventListener("focusin", (e) => {
+        const t = e.target;
+        if (!t.matches || !t.matches("input, textarea, select") || !t.closest(".modal-backdrop")) return;
+        setTimeout(() => { try { t.scrollIntoView({ block: "nearest" }); } catch (_) {} }, 350);
+      });
+    })();
     function openDialog(el) { el.classList.add("open"); document.body.style.overflow = "hidden"; }
     function closeDialog(el) {
       el.classList.remove("open");
