@@ -5,7 +5,8 @@
   <!-- Pede para Google, Bing e outros buscadores NÃO mostrarem este catálogo nem as imagens nas pesquisas -->
   <meta name="robots" content="noindex, nofollow, noimageindex, noarchive">
   <meta name="googlebot" content="noindex, nofollow, noimageindex, noarchive">
-  <title>Catálogo de Placas</title>
+  <title>Catálogo de Placas · ArtVil</title>
+  <link rel="icon" type="image/svg+xml" href="icone.svg">
   
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css/dist/basecoat.cdn.min.css">
   <style>
@@ -1308,6 +1309,29 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     .btn-choose-size { font-size: 0.66rem; line-height: 1.2; }
     @media (max-width: 640px) { .modal-img { max-height: 30vh; } .modal-body { min-height: 0; padding: 0.6rem; } .modal-backdrop { padding: 0.75rem; } }
     .name-box .form-body { gap: 0.5rem; }
+    /* ===== v11: logo, rodapé, detalhe e proteção das imagens ===== */
+    .brand-logo { display: block; height: 2.1rem; width: auto; flex-shrink: 0; }
+    .brand-logo-mark { display: none; height: 2rem; }
+    .brand-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 0.15rem; flex-shrink: 0; }
+    @media (max-width: 640px) { .brand-logo-full { display: none; } .brand-logo-mark { display: block; } }
+    .site-footer { margin-top: 2.5rem; padding: 1.5rem 1rem 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+    .site-footer .footer-logo { height: 1.9rem; width: auto; opacity: 0.85; margin-bottom: 0.25rem; }
+    .site-footer p { margin: 0; max-width: 640px; }
+    .site-footer .footer-legal { font-size: 0.7rem; }
+    img { -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+    .img-stage { position: relative; display: inline-block; line-height: 0; max-width: 100%; }
+    .img-stage .modal-img { display: block; }
+    .detail-marks { position: absolute; inset: 0; }
+    .detail-mark { position: absolute; border: 2px solid #f59e0b; border-radius: 3px; background: rgba(245, 158, 11, 0.12); box-shadow: 0 0 0 1px rgba(255,255,255,0.8); cursor: zoom-in; padding: 0; }
+    .detail-mark span { position: absolute; top: -0.65rem; left: -0.65rem; background: #f59e0b; color: #fff; font-size: 0.7rem; font-weight: 800; line-height: 1.3rem; min-width: 1.3rem; height: 1.3rem; border-radius: 9999px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+    .detail-mark:hover { background: rgba(245, 158, 11, 0.25); }
+    .detail-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin-top: 0.6rem; }
+    .detail-bar:empty { display: none; }
+    .detail-btn { border: 1px solid #f59e0b; background: #fffbeb; color: #92400e; border-radius: 9999px; padding: 0.35rem 0.8rem; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .detail-btn:hover { background: #fef3c7; }
+    .detail-btn.back { border-color: var(--border); background: #fff; color: var(--text); }
+    .detail-img { cursor: zoom-out; }
+    .detail-note { width: 100%; text-align: center; font-size: 0.68rem; color: var(--text-muted); }
     /* ===== v10: janelas no celular (teclado aberto) ===== */
     .modal-backdrop { top: var(--vvt, 0px); height: var(--vvh, auto); }
     .modal-box { max-height: min(90vh, 100%); }
@@ -1375,12 +1399,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       <div class="brand-group">
         <!-- Clicar no nome do cliente sempre volta para o início do catálogo dele -->
         <button type="button" class="brand-home" id="btnHome" title="Voltar ao início do meu catálogo">
-          <span class="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <rect width="18" height="18" x="3" y="3" rx="2"></rect>
-              <path d="M7 7h10M7 12h6M7 17h10"></path>
-            </svg>
-          </span>
+          <img class="brand-logo brand-logo-full" src="logo.svg" alt="ArtVil Comunicação Visual" draggable="false">
+          <img class="brand-logo brand-logo-mark" src="icone.svg" alt="ArtVil" draggable="false">
+          <span class="brand-sep" aria-hidden="true"></span>
           <span style="min-width:0;">
             <span class="brand-kicker">Catálogo de Placas</span>
             <span class="brand-title" id="clientTitle" style="display:block;">Carregando...</span>
@@ -1462,6 +1483,12 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         <p style="font-size: 0.85rem;">Tente outro termo de busca.</p>
         <button type="button" class="btn-outline" style="flex:0 0 auto; margin-top:0.75rem;" data-open-newplate>✏️ Não achou? Peça uma placa fora do catálogo</button>
       </div>
+
+      <footer class="site-footer">
+        <img src="logo.svg" alt="ArtVil Comunicação Visual" class="footer-logo" draggable="false">
+        <p>© <span id="footerYear">2026</span> ArtVil Comunicação Visual. Todos os direitos reservados.</p>
+        <p class="footer-legal">As artes deste catálogo são criações exclusivas da ArtVil e são exibidas apenas para identificação. É proibido copiar, reproduzir, imprimir ou usar as imagens sem autorização (Lei nº 9.610/98).</p>
+      </footer>
     </main>
 
 
@@ -1583,7 +1610,12 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         </button>
       </div>
       <div class="modal-body">
-        <img src="" alt="" id="modalImg" class="modal-img">
+        <div class="img-stage" id="imgStage">
+          <img src="" alt="" id="modalImg" class="modal-img" draggable="false">
+          <div class="detail-marks" id="detailMarks"></div>
+        </div>
+        <img src="" alt="" id="detailImg" class="modal-img detail-img" draggable="false" style="display:none;">
+        <div class="detail-bar" id="detailBar"></div>
       </div>
       <div class="modal-footer">
         <div class="modal-info" id="modalInfo"></div>
@@ -2060,6 +2092,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const items = new Map();
       const catMap = new Map();
       const sheetCats = state.sheet.cats;
+      const details = new Map();   // código -> [{n, x, y, w, h, url}]  (arquivos CODIGO_D1_x_y_w_h.jpg)
 
       for (const path of paths) {
         if (!path.toLowerCase().startsWith(clientPrefix) || !isAcceptedImage(path)) continue;
@@ -2068,6 +2101,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         if (parts.some(p => p.startsWith(".") || p.startsWith("_"))) continue;
 
         const fileName = parts[parts.length - 1];
+        const dm = fileName.match(/^(.+)_D([1-9])_(\d+)_(\d+)_(\d+)_(\d+)\.[a-z0-9]+$/i);
+        if (dm) {
+          const dCode = dm[1].trim();
+          if (!details.has(dCode)) details.set(dCode, []);
+          details.get(dCode).push({ n: +dm[2], x: +dm[3] / 10, y: +dm[4] / 10, w: +dm[5] / 10, h: +dm[6] / 10,
+            url: path.split("/").map(encodeURIComponent).join("/") });
+          continue;
+        }
         const code = sanitizeCode(fileName);
         if (!code) continue;
         const priority = IMAGE_EXT_PRIORITY[getFileExtension(fileName)] || 0;
@@ -2100,6 +2141,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       for (const item of sortedItems) {
         const cat = catByKey.get(item.catKey);
         item.color = cat.color;
+        item.details = (details.get(item.code) || []).sort((a, b) => a.n - b.n);
         cat.codes.push(item.code);
         applySheetInfo(item, client);
       }
@@ -2431,6 +2473,16 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       $("btnAddAlt").addEventListener("click", addAlteration);
       $("btnTextOk").addEventListener("click", confirmText);
       document.querySelectorAll("[data-open-newplate]").forEach(b => b.addEventListener("click", openNewPlate));
+      imageModal.addEventListener("click", (e) => {
+        const back = e.target.closest("[data-detail-back]");
+        if (back || e.target.id === "detailImg") { const it = state.items.get(state.modal.code); if (it) renderDetails(it); return; }
+        const b = e.target.closest("[data-detail]");
+        if (b) showDetail(+b.dataset.detail);
+      });
+      // proteção leve: sem "salvar imagem" / arrastar nas imagens das placas
+      document.addEventListener("contextmenu", (e) => { if (e.target.closest("img, .detail-mark")) e.preventDefault(); });
+      document.addEventListener("dragstart", (e) => { if (e.target.tagName === "IMG") e.preventDefault(); });
+      const fy = $("footerYear"); if (fy) fy.textContent = new Date().getFullYear();
       $("btnNewPlateOk").addEventListener("click", addNewPlate);
       $("newPlateForm").addEventListener("input", (e) => { const f = e.target.closest(".f"); if (f) f.classList.remove("invalid"); });
       $("textInput").addEventListener("input", () => $("textInput").closest(".f").classList.remove("invalid"));
@@ -2934,6 +2986,36 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     /* =====================================================================
        MODAL DA PLACA: tamanho + quantidade
        ===================================================================== */
+    /* ---------- Detalhes (recortes nítidos de uma parte da placa) ---------- */
+    function renderDetails(item) {
+      const marks = $("detailMarks"), bar = $("detailBar"), dImg = $("detailImg");
+      dImg.style.display = "none"; dImg.removeAttribute("src");
+      $("imgStage").style.display = "";
+      const list = item.details || [];
+      const many = list.length > 1;
+      marks.innerHTML = list.map((d, i) =>
+        `<button type="button" class="detail-mark" data-detail="${i}" title="Ver detalhe${many ? " " + d.n : ""}" aria-label="Ver detalhe${many ? " " + d.n : ""}"
+          style="left:${d.x}%;top:${d.y}%;width:${d.w}%;height:${d.h}%;">${many ? `<span>${d.n}</span>` : ""}</button>`).join("");
+      bar.innerHTML = list.length
+        ? list.map((d, i) => `<button type="button" class="detail-btn" data-detail="${i}">🔍 Ver detalhe${many ? " " + d.n : ""}</button>`).join("")
+        : "";
+    }
+    function showDetail(i) {
+      const item = state.items.get(state.modal.code);
+      const d = item && item.details && item.details[i];
+      if (!d) return;
+      const dImg = $("detailImg");
+      dImg.src = d.url;
+      dImg.alt = `Detalhe da placa ${item.code}`;
+      dImg.style.display = "";
+      $("imgStage").style.display = "none";
+      const many = item.details.length > 1;
+      $("detailBar").innerHTML =
+        `<button type="button" class="detail-btn back" data-detail-back>← Ver placa inteira</button>` +
+        (many ? item.details.map((x, k) => k === i ? "" : `<button type="button" class="detail-btn" data-detail="${k}">🔍 Detalhe ${x.n}</button>`).join("") : "") +
+        `<div class="detail-note">Detalhe ampliado de uma parte da placa · imagem ilustrativa protegida</div>`;
+    }
+
     function openModal(code) {
       const item = state.items.get(code);
       if (!item) return;
@@ -2943,6 +3025,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       modalCat.textContent = item.category;
       modalImg.src = item.url;
       modalImg.alt = `Placa ${item.code}`;
+      renderDetails(item);
 
       // nome, descrição e material único
       const fm = !needsMaterialChoice(item) && item.materials && item.materials[0];
