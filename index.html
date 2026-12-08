@@ -1332,6 +1332,29 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     .detail-btn.back { border-color: var(--border); background: #fff; color: var(--text); }
     .detail-img { cursor: zoom-out; }
     .detail-note { width: 100%; text-align: center; font-size: 0.68rem; color: var(--text-muted); }
+    /* ===== v12: janela da placa rola inteira (cabeçalho com X sempre visível) ===== */
+    #imageModal .modal-box { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    #imageModal .modal-header { position: sticky; top: 0; z-index: 6; background: #fff; flex-shrink: 0; }
+    #imageModal .modal-body, #imageModal .modal-footer { flex-shrink: 0; }
+    #imageModal .modal-body { position: relative; z-index: 0; }
+    @media (max-width: 640px) {
+      #imageModal .modal-img { max-height: min(30vh, calc(var(--vvh, 100vh) * 0.3)); }
+      #imageModal .modal-close-btn { background: #f1f5f9; width: 2.25rem; height: 2.25rem; }
+    }
+    /* ===== v12: botão de ajuda + tutorial ===== */
+    .help-btn { width: 2.25rem; height: 2.25rem; padding: 0 !important; border-radius: 9999px !important; font-weight: 800; font-size: 1rem; display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0; }
+    .tour-layer { position: fixed; inset: 0; z-index: 400; }
+    .tour-layer.no-spot { background: rgba(15, 23, 42, 0.6); }
+    .tour-spot { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.6); outline: 3px solid #f59e0b; transition: all 0.25s ease; pointer-events: none; }
+    .tour-tip { position: fixed; width: min(330px, calc(100vw - 24px)); background: #fff; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); padding: 0.95rem 1rem 0.8rem; transition: top 0.25s ease, left 0.25s ease; }
+    .tour-tip .tour-step { font-size: 0.68rem; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tour-tip h3 { margin: 0.15rem 0 0.3rem; font-size: 1rem; }
+    .tour-tip p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--text); }
+    .tour-actions { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.8rem; }
+    .tour-actions .grow { flex: 1; }
+    .tour-actions button { border-radius: 8px; padding: 0.45rem 0.8rem; font-size: 0.82rem; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text); }
+    .tour-actions .tour-skip { border: none; background: none; color: var(--text-muted); padding-left: 0; font-weight: 600; }
+    .tour-actions .tour-next { background: var(--accent); border-color: var(--accent); color: #fff; }
     /* ===== v10: janelas no celular (teclado aberto) ===== */
     .modal-backdrop { top: var(--vvt, 0px); height: var(--vvh, auto); }
     .modal-box { max-height: min(90vh, 100%); }
@@ -1415,6 +1438,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       </div>
 
       <div class="header-actions">
+        <button type="button" class="btn btn-outline help-btn" id="btnHelp" aria-label="Ajuda: ver o passo a passo" title="Ajuda: ver o passo a passo de novo">?</button>
         <button type="button" class="btn btn-outline mobile-cart-toggle" id="btnToggleMobileCart" aria-label="Abrir Pedido">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="8" cy="21" r="1"></circle>
@@ -2018,6 +2042,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       renderCartSelect();
       renderOrder();
       updateHeaderHeight();
+      setTimeout(maybeStartTour, 900);
     }
 
     function showState(kind, title, text) {
@@ -2473,6 +2498,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       $("btnAddAlt").addEventListener("click", addAlteration);
       $("btnTextOk").addEventListener("click", confirmText);
       document.querySelectorAll("[data-open-newplate]").forEach(b => b.addEventListener("click", openNewPlate));
+      $("btnHelp").addEventListener("click", startTour);
       imageModal.addEventListener("click", (e) => {
         const back = e.target.closest("[data-detail-back]");
         if (back || e.target.id === "detailImg") { const it = state.items.get(state.modal.code); if (it) renderDetails(it); return; }
@@ -3015,6 +3041,113 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         (many ? item.details.map((x, k) => k === i ? "" : `<button type="button" class="detail-btn" data-detail="${k}">🔍 Detalhe ${x.n}</button>`).join("") : "") +
         `<div class="detail-note">Detalhe ampliado de uma parte da placa · imagem ilustrativa protegida</div>`;
     }
+
+    /* ---------- Tutorial de primeiro acesso (balõezinhos) ---------- */
+    const TOUR_KEY = "catalogo_tutorial_v1";
+    const tour = { steps: [], i: 0, layer: null, spot: null, tip: null, raf: 0 };
+    const isMobileLayout = () => matchMedia("(max-width: 960px)").matches;
+    function tourEl(ref) {
+      const el = typeof ref === "string" ? document.querySelector(ref) : ref;
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return (r.width > 0 && r.height > 0) ? el : null;
+    }
+    function tourSteps() {
+      const m = isMobileLayout();
+      const card = document.querySelector("#catalogSections .plate-card");
+      const steps = [
+        { title: "Bem-vindo! 👋", text: "Este é o catálogo de placas da ArtVil. Em menos de 1 minuto eu te mostro como montar e enviar o seu pedido." },
+        { el: "#searchInput", title: "Buscar placas", text: "Digite o nome, o código ou o material. Ex.: extintor, saída, fotoluminescente." },
+        { el: "#categoryChips", title: "Categorias", text: "Toque numa categoria para ir direto até ela." },
+        { el: card && card.querySelector(".thumb-wrapper"), title: "Ver a placa", text: "Toque na imagem para ver a placa maior, escolher tamanho e material e pedir alteração de texto." },
+        { el: card && (card.querySelector(".qty-stepper") || card.querySelector(".btn-choose-size")), title: "Quantidade", text: "Use + e − para escolher a quantidade. Se aparecer “Escolher tamanho”, toque nele para ver as opções." },
+        m ? { el: "#btnToggleMobileCart", title: "Seu pedido", text: "Toque aqui para abrir o pedido. Lá você pode criar outros carrinhos, pedir placa fora do catálogo, preencher seus dados e enviar por WhatsApp ou e-mail." }
+          : { el: "#orderPanel .order-header", title: "Seu pedido", text: "Tudo o que você escolher aparece aqui. Dá para ter vários carrinhos — um por obra ou por navio, por exemplo." },
+        m ? null : { el: ".newplate-bar", title: "Não achou a placa?", text: "Peça uma placa fora do catálogo, com a medida e o texto que você precisar." },
+        m ? null : { el: "#customerStatus", title: "Seus dados", text: "Preencha uma vez os dados de faturamento e entrega — eles ficam salvos neste aparelho." },
+        m ? null : { el: ".send-row", title: "Enviar o pedido", text: "Envie pelo WhatsApp ou por e-mail. O pedido chega pronto para a ArtVil produzir." },
+        { el: "#btnHelp", title: "Precisa de ajuda?", text: "Para ver este passo a passo de novo, é só tocar aqui no “?”." }
+      ];
+      return steps.filter(Boolean).filter(st => !("el" in st) || tourEl(st.el));
+    }
+    function maybeStartTour() {
+      if (lsGet(TOUR_KEY)) return;
+      if (document.querySelector(".modal-backdrop.open")) return;
+      if (!document.querySelector("#catalogSections .plate-card")) return;
+      startTour();
+    }
+    function startTour() {
+      endTour(false);
+      try { closeMobileDrawer(); } catch (e) {}
+      tour.steps = tourSteps();
+      tour.i = 0;
+      const layer = document.createElement("div");
+      layer.className = "tour-layer";
+      layer.innerHTML = `<div class="tour-spot"></div><div class="tour-tip" role="dialog" aria-live="polite"></div>`;
+      document.body.appendChild(layer);
+      tour.layer = layer; tour.spot = layer.querySelector(".tour-spot"); tour.tip = layer.querySelector(".tour-tip");
+      layer.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-tour]");
+        if (!b) return;
+        const a = b.dataset.tour;
+        if (a === "next") tour.i < tour.steps.length - 1 ? showTourStep(tour.i + 1) : endTour(true);
+        else if (a === "prev") showTourStep(tour.i - 1);
+        else endTour(true);
+      });
+      showTourStep(0);
+    }
+    function showTourStep(i) {
+      tour.i = i;
+      const st = tour.steps[i], el = st.el ? tourEl(st.el) : null;
+      const last = i === tour.steps.length - 1;
+      tour.tip.innerHTML = `
+        <div class="tour-step">Passo ${i + 1} de ${tour.steps.length}</div>
+        <h3>${st.title}</h3><p>${st.text}</p>
+        <div class="tour-actions">
+          ${last ? "" : `<button type="button" class="tour-skip" data-tour="skip">Pular</button>`}
+          <span class="grow"></span>
+          ${i > 0 ? `<button type="button" data-tour="prev">Voltar</button>` : ""}
+          <button type="button" class="tour-next" data-tour="next">${last ? "Entendi!" : "Próximo"}</button>
+        </div>`;
+      if (el) {
+        const r0 = el.getBoundingClientRect();
+        if (r0.top < 70 || r0.bottom > window.innerHeight - 20) el.scrollIntoView({ block: "center", behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
+      }
+      placeTour();
+      setTimeout(placeTour, 60);
+      setTimeout(() => { const n = tour.tip && tour.tip.querySelector(".tour-next"); if (n) n.focus(); }, 80);
+    }
+    function placeTour() {
+      if (!tour.layer) return;
+      const st = tour.steps[tour.i], el = st.el ? tourEl(st.el) : null;
+      const vw = window.innerWidth, vh = window.innerHeight, tip = tour.tip;
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      if (!el) {
+        tour.layer.classList.add("no-spot");
+        tour.spot.style.display = "none";
+        tip.style.left = Math.max(12, (vw - tw) / 2) + "px";
+        tip.style.top = Math.max(12, (vh - th) / 2) + "px";
+        return;
+      }
+      tour.layer.classList.remove("no-spot");
+      tour.spot.style.display = "";
+      const r = el.getBoundingClientRect(), pad = 6;
+      Object.assign(tour.spot.style, { left: (r.left - pad) + "px", top: (r.top - pad) + "px", width: (r.width + pad * 2) + "px", height: (r.height + pad * 2) + "px" });
+      let top = r.bottom + pad + 10;
+      if (top + th > vh - 12) top = r.top - pad - 10 - th;          // não cabe embaixo: vai em cima
+      if (top < 12) top = Math.min(vh - th - 12, Math.max(12, r.bottom + pad + 10));
+      let left = r.left + r.width / 2 - tw / 2;
+      left = Math.min(Math.max(12, left), vw - tw - 12);
+      tip.style.left = left + "px";
+      tip.style.top = top + "px";
+    }
+    function endTour(markDone) {
+      if (tour.layer) { tour.layer.remove(); tour.layer = null; }
+      if (markDone) lsSet(TOUR_KEY, "1");
+    }
+    window.addEventListener("resize", () => { if (tour.layer) placeTour(); });
+    window.addEventListener("scroll", () => { if (tour.layer) { cancelAnimationFrame(tour.raf); tour.raf = requestAnimationFrame(placeTour); } }, { passive: true });
+    document.addEventListener("keydown", (e) => { if (tour.layer && e.key === "Escape") endTour(true); });
 
     function openModal(code) {
       const item = state.items.get(code);
