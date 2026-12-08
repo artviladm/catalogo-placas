@@ -2331,7 +2331,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         text = await res.text();
       } catch (e) { console.warn("Não foi possível ler tamanhos.csv", e); return; }
 
-      const byCode = new Map(), byCat = new Map();
+      const byCode = new Map(), byCat = new Map(), rules = [];
       let all = null;
       text.replace(/^\uFEFF/, "").split(/\r?\n/).forEach(raw => {
         const line = raw.trim();
@@ -2342,15 +2342,44 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         if (!spec) return;
         const key = parts[0];
         if (key === "*") all = spec;
+        else if (/\s(a|ate|até)\s|\.\./i.test(key)) {          // intervalo: PCIP-A001 a PCIP-F001
+          const t = sizeRangeTest(key);
+          if (t) rules.push({ test: t, spec });
+        } else if (key.includes("*")) {                              // coringa: PCIP-*001, PCIP-A*
+          const re = new RegExp("^" + normKey(key).replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
+          rules.push({ test: it => re.test(normKey(it.base)) || re.test(normKey(it.code)), spec });
+        }
         else { byCode.set(normKey(key), spec); byCat.set(normKey(key), spec); }
       });
+      const byRule = (it) => { const r = rules.find(x => x.test(it)); return r ? r.spec : null; };
 
       state.items.forEach(item => {
         item.sizes = byCode.get(normKey(item.code))
-          || byCode.get(normKey(item.base)) || byCat.get(normKey(item.prefix))
+          || byCode.get(normKey(item.base)) || byRule(item) || byCat.get(normKey(item.prefix))
           || byCat.get(normKey(item.catKey)) || byCat.get(normKey(item.category))
           || all || null;
       });
+    }
+
+    // "PCIP-A001 a PCIP-F001" = retângulo na grade: colunas A..F, linhas 001..001
+    function gridPos(code) {
+      const m = normKey(code).match(/^(?:.*_)?([a-z0-9]+)-([a-z]+)(\d+)$/);
+      if (!m) return null;
+      let col = 0;
+      for (const ch of m[2]) col = col * 26 + (ch.charCodeAt(0) - 96);
+      return { pre: m[1], col, row: parseInt(m[3], 10) };
+    }
+    function sizeRangeTest(key) {
+      const ends = key.split(/\s+(?:a|ate|até)\s+|\s*\.\.\s*/i);
+      if (ends.length !== 2) return null;
+      const a = gridPos(ends[0]), b = gridPos(ends[1]);
+      if (!a || !b || a.pre !== b.pre) return null;
+      const c0 = Math.min(a.col, b.col), c1 = Math.max(a.col, b.col);
+      const r0 = Math.min(a.row, b.row), r1 = Math.max(a.row, b.row);
+      return (it) => {
+        const g = gridPos(it.base);
+        return !!g && g.pre === a.pre && g.col >= c0 && g.col <= c1 && g.row >= r0 && g.row <= r1;
+      };
     }
 
     function parseSizeSpec(tokens) {

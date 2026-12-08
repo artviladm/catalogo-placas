@@ -1,0 +1,28 @@
+# Tamanhos das placas deste cliente (largura x altura, em cm)
+# Formato: CODIGO ou PASTA DA CATEGORIA ; tamanho ; tamanho ; personalizado
+# Placas que nao aparecem aqui continuam sem escolha de tamanho.
+#
+# Uma placa especifica:
+CODIGO;15x20;20x30;30x45;personalizado
+#
+# Todas as placas de uma categoria (use o nome da pasta):
+PASTA;15x15;Personalizado
+#
+# So tamanho personalizado:
+CODIGO;personalizado
+PASTA;Personalizado
+CATEGORIA;20X30;26X40;40X60;Personalizado
+
+-------------------------------------------------------------------------------------
+
+PCIP-A001 a PCIP-F001;13,3X20;Personalizado
+PCIP-G001 a PCIP-H001;10;20;Personalizado
+PCIP-I001;30X22,5;Personalizado
+PCIP-J001;15X20;Personalizado
+PCIP-A002 a PCIP-I002;15X20;Personalizado
+PCIP-J002;30X10;Personalizado
+PCIP-A003 a PCIP-J003;30X10;Personalizado
+PCIP-A004 a PCIP-J004;30X10;Personalizado
+PCIP-A005 a PCIP-J005;30X10;Personalizado
+PCIP-A006 a PCIP-E006;30X10;Personalizado
+PCIP-F006;20X20;Personalizado
