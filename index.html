@@ -1203,6 +1203,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     .btn-other-size:hover { opacity: 0.8; }
     .plate-other { font-size: 0.64rem; font-weight: 600; color: var(--cat, var(--text-muted)); text-align: center; line-height: 1.2; }
     .plate-other:empty { display: none; }
+    .mat-warn { margin-top: 0.4rem; padding: 0.45rem 0.6rem; border-radius: var(--radius); background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 0.74rem; line-height: 1.35; }
+    .size-opt .opt-default { font-size: 0.62rem; font-weight: 600; opacity: 0.75; margin-left: 0.25rem; text-transform: uppercase; }
 
     /* ===== v3: escolha de tamanho no modal ===== */
     .modal-box { max-width: 640px; }
@@ -2742,27 +2744,32 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       if (!item || !item.sizes || !item.sizes.fixed.length) return null;
       return orientedSizes(item)[0];
     }
+    // v13.1: o 1º material da lista da planilha é o padrão (o da norma)
+    function defaultMat(item) { return item && item.materials && item.materials.length ? item.materials[0].name : ""; }
     function hasQuickQty(item) {
-      if (needsMaterialChoice(item)) return false;
       return !item.sizes || !!defaultSize(item);
     }
     function hasMoreSizes(item) {
       return !!(item.sizes && (item.sizes.fixed.length > 1 || item.sizes.custom));
     }
+    function hasMoreOptions(item) { return hasMoreSizes(item) || needsMaterialChoice(item); }
+    function moreOptionsLabel(item) {
+      return needsMaterialChoice(item) ? (hasMoreSizes(item) ? "Outras opções" : "Outro material") : "Outro tamanho";
+    }
     function defaultKey(item) {
       const d = defaultSize(item);
-      return lineKey(item.code, d ? d.id : "", fixedMaterial(item));
+      return lineKey(item.code, d ? d.id : "", defaultMat(item));
     }
     function cardBadgeText(code) {
       const total = qtyForCode(code);
-      let lines = 0;
-      state.order.forEach((q, k) => { if (q > 0 && parseLineKey(k).code === code) lines++; });
-      return lines > 1 ? `${total} · ${lines} tam.` : String(total);
+      let lines = 0; const mats = new Set();
+      state.order.forEach((q, k) => { const p = parseLineKey(k); if (q > 0 && p.code === code) { lines++; mats.add(p.mat); } });
+      return lines > 1 ? `${total} · ${lines} ${mats.size > 1 ? "opç." : "tam."}` : String(total);
     }
     function cardOtherText(item) {
       if (!hasQuickQty(item)) return "";
       const other = qtyForCode(item.code) - (state.order.get(defaultKey(item)) || 0);
-      return other > 0 ? `+ ${other} em outro tamanho` : "";
+      return other > 0 ? `+ ${other} em ${needsMaterialChoice(item) ? "outras opções" : "outro tamanho"}` : "";
     }
     function cardSizeText(item) {
       const d = defaultSize(item);
@@ -2780,7 +2787,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const cardQty = needsChoice ? qty : (state.order.get(defaultKey(item)) || 0);
       const chooseLabel = item.sizes && needsMaterialChoice(item) ? "Escolher opções"
         : item.sizes ? "Escolher tamanho" : "Escolher material";
-      const matLine = needsMaterialChoice(item) ? `${item.materials.length} materiais` : fixedMaterial(item);
+      const matLine = needsMaterialChoice(item) ? (needsChoice ? `${item.materials.length} materiais` : defaultMat(item)) : fixedMaterial(item);
       const controls = needsChoice
         ? `<button type="button" class="btn-choose-size">${chooseLabel}</button>`
         : `<div class="qty-stepper">
@@ -2792,8 +2799,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
           </div>
-          ${hasMoreSizes(item) ? `<div class="plate-other">${escapeHtml(cardOtherText(item))}</div>
-          <button type="button" class="btn-other-size">Outro tamanho</button>` : ""}`;
+          ${hasMoreOptions(item) ? `<div class="plate-other">${escapeHtml(cardOtherText(item))}</div>
+          <button type="button" class="btn-other-size">${moreOptionsLabel(item)}</button>` : ""}`;
 
       card.innerHTML = `
         <div class="selected-indicator">
@@ -3155,7 +3162,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         { el: "#searchInput", title: "Buscar placas", text: "Digite o nome, o código ou o material. Ex.: extintor, saída, fotoluminescente." },
         { el: "#categoryChips", title: "Categorias", text: "Toque numa categoria para ir direto até ela." },
         { el: card && card.querySelector(".thumb-wrapper"), title: "Ver a placa", text: "Toque na imagem para ver a placa maior, escolher tamanho e material e pedir alteração de texto." },
-        { el: card && (card.querySelector(".qty-stepper") || card.querySelector(".btn-choose-size")), title: "Quantidade", text: "Use + e − para escolher a quantidade no tamanho padrão. Para outra medida, toque em “Outro tamanho”. Se aparecer “Escolher material”, toque nele para ver as opções." },
+        { el: card && (card.querySelector(".qty-stepper") || card.querySelector(".btn-choose-size")), title: "Quantidade", text: "Use + e − para escolher a quantidade no tamanho padrão. Para outra medida ou outro material, toque em “Outro tamanho” ou “Outras opções”." },
         m ? { el: "#btnToggleMobileCart", title: "Seu pedido", text: "Toque aqui para abrir o pedido. Lá você pode criar outros carrinhos, pedir placa fora do catálogo, preencher seus dados e enviar por WhatsApp ou e-mail." }
           : { el: "#orderPanel .order-header", title: "Seu pedido", text: "Tudo o que você escolher aparece aqui. Dá para ter vários carrinhos — um por obra ou por navio, por exemplo." },
         m ? null : { el: ".newplate-bar", title: "Não achou a placa?", text: "Peça uma placa fora do catálogo, com a medida e o texto que você precisar." },
@@ -3247,7 +3254,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     function openModal(code) {
       const item = state.items.get(code);
       if (!item) return;
-      state.modal = { code, sizeId: null, mat: fixedMaterial(item), ratio: 1 };
+      const ds = defaultSize(item);
+      state.modal = { code, sizeId: ds ? ds.id : null, mat: defaultMat(item), ratio: 1 };
       modalCode.textContent = displayCode(item);
       modalCode.title = item.code;
       modalCat.textContent = item.category;
@@ -3302,7 +3310,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         const b = document.createElement("button");
         b.type = "button";
         b.className = "size-opt" + (state.modal.sizeId === f.id ? " active" : "");
-        b.innerHTML = `${fmtDim(f.w)} × ${fmtDim(f.h)} cm${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
+        b.innerHTML = sizeOptLabel(item, f, q);
         b.onclick = () => { state.modal.sizeId = f.id; customSize.classList.remove("open"); renderSizeOptions(); updateModalQtyUI(); };
         sizeOptions.appendChild(b);
       });
@@ -3323,6 +3331,11 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       }
     }
 
+    function sizeOptLabel(item, f, q) {
+      const d = defaultSize(item);
+      const multi = item.sizes && (item.sizes.fixed.length > 1 || item.sizes.custom);
+      return `${fmtDim(f.w)} × ${fmtDim(f.h)} cm${multi && d && d.id === f.id ? `<span class="opt-default">padrão</span>` : ""}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
+    }
     function renderMaterialOptions() {
       const item = state.items.get(state.modal.code);
       matOptions.innerHTML = "";
@@ -3331,12 +3344,17 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         const b = document.createElement("button");
         b.type = "button";
         b.className = "size-opt" + (state.modal.mat === m.name ? " active" : "");
-        b.innerHTML = `${escapeHtml(m.name)}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
+        b.innerHTML = matOptLabel(item, m, q);
         b.onclick = () => { state.modal.mat = m.name; renderMaterialOptions(); updateModalQtyUI(); };
         matOptions.appendChild(b);
       });
       const sel = item.materials.find(m => m.name === state.modal.mat);
-      matSpec.textContent = sel && sel.spec ? sel.spec : "";
+      const off = sel && sel.name !== defaultMat(item);
+      matSpec.innerHTML = (sel && sel.spec ? escapeHtml(sel.spec) : "") +
+        (off ? `<div class="mat-warn">⚠ Este material não é o padrão da norma (${escapeHtml(defaultMat(item))}). Use somente em locais onde a norma de sinalização de emergência não é exigida.</div>` : "");
+    }
+    function matOptLabel(item, m, q) {
+      return `${escapeHtml(m.name)}${m.name === defaultMat(item) ? `<span class="opt-default">padrão</span>` : ""}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
     }
     function qtyForCodeMat(code, mat) {
       let t = 0;
@@ -3407,14 +3425,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             const f = orientedSizes(item)[i];
             if (!f) return;
             const q = state.order.get(lineKey(code, f.id, state.modal.mat)) || 0;
-            b.innerHTML = `${fmtDim(f.w)} × ${fmtDim(f.h)} cm${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
+            b.innerHTML = sizeOptLabel(item, f, q);
           });
         }
         if (needsMaterialChoice(item)) {
           Array.from(matOptions.querySelectorAll(".size-opt")).forEach((b, i) => {
             const m = item.materials[i]; if (!m) return;
             const q = qtyForCodeMat(code, m.name);
-            b.innerHTML = `${escapeHtml(m.name)}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
+            b.innerHTML = matOptLabel(item, m, q);
           });
         }
       } else {
