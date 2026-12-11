@@ -19,23 +19,23 @@
 # =====================================================================
 
 # --- Excecoes (codigo exato) ---
-PCII-J003;7,5x15
-PCII-A005;15x15
-PCII-B005;15x15
-PCII-F006;10x15
-PCII-J006;30x22,5
-PCII-G011;20x20
-PCII-H011;10x15
+PCII-J003;7,5x15;personalizado
+PCII-A005;15x15;personalizado
+PCII-B005;15x15;personalizado
+PCII-F006;10x15;personalizado
+PCII-J006;30x22,5;personalizado
+PCII-G011;20x20;personalizado
+PCII-H011;10x15;personalizado
 
 # --- Blocos da grade ---
 # Linhas 1 a 3: simbolos quadrados
-PCII-A001 a PCII-J003;15x15
+PCII-A001 a PCII-J003;15x15;personalizado
 # Linhas 4 e 5: numeros, letras e placas suplementares
-PCII-A004 a PCII-J005;7,5x15
+PCII-A004 a PCII-J005;7,5x15;personalizado
 # Linha 6: tabelas de extintor
-PCII-A006 a PCII-E006;13,3x20
-PCII-G006 a PCII-I006;10x20
+PCII-A006 a PCII-E006;13,3x20;personalizado
+PCII-G006 a PCII-I006;10x20;personalizado
 # Linha 7: placas verticais com simbolo + texto
-PCII-A007 a PCII-J007;15x20
+PCII-A007 a PCII-J007;15x20;personalizado
 # Linhas 8 a 11: placas horizontais com texto
-PCII-A008 a PCII-J011;30x10
+PCII-A008 a PCII-J011;30x10;personalizado
