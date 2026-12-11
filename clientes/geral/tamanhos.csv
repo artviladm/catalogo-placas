@@ -2,27 +2,40 @@
 # Formato: CODIGO ou PASTA DA CATEGORIA ; tamanho ; tamanho ; personalizado
 # Placas que nao aparecem aqui continuam sem escolha de tamanho.
 #
-# Uma placa especifica:
-CODIGO;15x20;20x30;30x45;personalizado
+# Ordem de prioridade do site:
+#   1) codigo exato (ex.: PCII-J003)
+#   2) intervalo na grade (ex.: PCII-A001 a PCII-J003) ou coringa (ex.: PCII-*)
+#   3) pasta da categoria
+#   4) * (todas as placas)
+# Por isso as excecoes vao por codigo: elas ganham do intervalo.
 #
-# Todas as placas de uma categoria (use o nome da pasta):
-PASTA;15x15;Personalizado
-#
-# So tamanho personalizado:
-CODIGO;personalizado
-PASTA;Personalizado
-CATEGORIA;20X30;26X40;40X60;Personalizado
+# Exemplos (desativados):
+# PSV-001;15x20;20x30;30x45;personalizado
+# Combate a Incêndio;20x20;30x30;personalizado
+# PCI-010;personalizado
 
--------------------------------------------------------------------------------------
+# =====================================================================
+# PCII - PLACAS DE COMBATE A INCENDIO - INGLES  (conferida em 10/12/2026)
+# =====================================================================
 
-PCIP-A001 a PCIP-F001;13,3X20;Personalizado
-PCIP-G001 a PCIP-H001;10;20;Personalizado
-PCIP-I001;30X22,5;Personalizado
-PCIP-J001;15X20;Personalizado
-PCIP-A002 a PCIP-I002;15X20;Personalizado
-PCIP-J002;30X10;Personalizado
-PCIP-A003 a PCIP-J003;30X10;Personalizado
-PCIP-A004 a PCIP-J004;30X10;Personalizado
-PCIP-A005 a PCIP-J005;30X10;Personalizado
-PCIP-A006 a PCIP-E006;30X10;Personalizado
-PCIP-F006;20X20;Personalizado
+# --- Excecoes (codigo exato) ---
+PCII-J003;7,5x15
+PCII-A005;15x15
+PCII-B005;15x15
+PCII-F006;10x15
+PCII-J006;30x22,5
+PCII-G011;20x20
+PCII-H011;10x15
+
+# --- Blocos da grade ---
+# Linhas 1 a 3: simbolos quadrados
+PCII-A001 a PCII-J003;15x15
+# Linhas 4 e 5: numeros, letras e placas suplementares
+PCII-A004 a PCII-J005;7,5x15
+# Linha 6: tabelas de extintor
+PCII-A006 a PCII-E006;13,3x20
+PCII-G006 a PCII-I006;10x20
+# Linha 7: placas verticais com simbolo + texto
+PCII-A007 a PCII-J007;15x20
+# Linhas 8 a 11: placas horizontais com texto
+PCII-A008 a PCII-J011;30x10

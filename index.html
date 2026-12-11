@@ -1197,6 +1197,12 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       border-radius: var(--radius); font-size: 0.72rem; font-weight: 600; padding: 0.35rem 0.25rem; cursor: pointer;
     }
     .btn-choose-size:hover { background: var(--accent-subtle); }
+    /* v13: tamanho padrão no card + "Outro tamanho" opcional */
+    .plate-size { font-size: 0.66rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-other-size { background: none; border: none; padding: 0.1rem 0; font-size: 0.68rem; font-weight: 600; color: var(--cat, var(--accent)); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; align-self: center; }
+    .btn-other-size:hover { opacity: 0.8; }
+    .plate-other { font-size: 0.64rem; font-weight: 600; color: var(--cat, var(--text-muted)); text-align: center; line-height: 1.2; }
+    .plate-other:empty { display: none; }
 
     /* ===== v3: escolha de tamanho no modal ===== */
     .modal-box { max-width: 640px; }
@@ -2731,6 +2737,38 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       });
     }
 
+    // v13: placa com tamanho padrão (1º tamanho do tamanhos.csv) pode ser pedida direto no card
+    function defaultSize(item) {
+      if (!item || !item.sizes || !item.sizes.fixed.length) return null;
+      return orientedSizes(item)[0];
+    }
+    function hasQuickQty(item) {
+      if (needsMaterialChoice(item)) return false;
+      return !item.sizes || !!defaultSize(item);
+    }
+    function hasMoreSizes(item) {
+      return !!(item.sizes && (item.sizes.fixed.length > 1 || item.sizes.custom));
+    }
+    function defaultKey(item) {
+      const d = defaultSize(item);
+      return lineKey(item.code, d ? d.id : "", fixedMaterial(item));
+    }
+    function cardBadgeText(code) {
+      const total = qtyForCode(code);
+      let lines = 0;
+      state.order.forEach((q, k) => { if (q > 0 && parseLineKey(k).code === code) lines++; });
+      return lines > 1 ? `${total} · ${lines} tam.` : String(total);
+    }
+    function cardOtherText(item) {
+      if (!hasQuickQty(item)) return "";
+      const other = qtyForCode(item.code) - (state.order.get(defaultKey(item)) || 0);
+      return other > 0 ? `+ ${other} em outro tamanho` : "";
+    }
+    function cardSizeText(item) {
+      const d = defaultSize(item);
+      return d ? `${fmtDim(d.w)} × ${fmtDim(d.h)} cm` : "";
+    }
+
     function createPlateCard(item) {
       const qty = qtyForCode(item.code);
       const card = document.createElement("article");
@@ -2738,7 +2776,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       card.dataset.code = item.code;
       card.style.setProperty("--cat", item.color);
 
-      const needsChoice = item.sizes || needsMaterialChoice(item);
+      const needsChoice = !hasQuickQty(item);
+      const cardQty = needsChoice ? qty : (state.order.get(defaultKey(item)) || 0);
       const chooseLabel = item.sizes && needsMaterialChoice(item) ? "Escolher opções"
         : item.sizes ? "Escolher tamanho" : "Escolher material";
       const matLine = needsMaterialChoice(item) ? `${item.materials.length} materiais` : fixedMaterial(item);
@@ -2748,16 +2787,18 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             <button type="button" class="step-btn btn-minus" aria-label="Diminuir quantidade de ${escapeHtml(item.code)}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
-            <input type="number" class="qty-input" min="0" value="${qty}" aria-label="Quantidade para ${escapeHtml(item.code)}">
+            <input type="number" class="qty-input" min="0" value="${cardQty}" aria-label="Quantidade para ${escapeHtml(item.code)}">
             <button type="button" class="step-btn btn-plus" aria-label="Aumentar quantidade de ${escapeHtml(item.code)}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
-          </div>`;
+          </div>
+          ${hasMoreSizes(item) ? `<div class="plate-other">${escapeHtml(cardOtherText(item))}</div>
+          <button type="button" class="btn-other-size">Outro tamanho</button>` : ""}`;
 
       card.innerHTML = `
         <div class="selected-indicator">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span class="indicator-qty">${qty}</span>
+          <span class="indicator-qty">${escapeHtml(cardBadgeText(item.code))}</span>
         </div>
         <div class="thumb-wrapper" title="Clique para ampliar" role="button" tabindex="0">
           <div class="thumb-loading-ph">Carregando...</div>
@@ -2766,6 +2807,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         <div class="plate-details">
           <div class="plate-code-line"><span class="plate-code" title="${escapeHtml(item.code)}">${escapeHtml(displayCode(item))}</span></div>
           ${item.name ? `<div class="plate-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>` : ""}
+          ${!needsChoice && cardSizeText(item) ? `<div class="plate-size">${cardSizeText(item)}</div>` : ""}
           ${matLine ? `<div class="plate-mat" title="${escapeHtml(item.materials.map(m => m.name).join(", "))}">${escapeHtml(matLine)}</div>` : ""}
                     ${controls}
         </div>`;
@@ -2777,17 +2819,29 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       if (needsChoice) {
         card.querySelector(".btn-choose-size").addEventListener("click", () => openModal(item.code));
       } else {
-        const key = lineKey(item.code, "", fixedMaterial(item));
+        // a chave é calculada na hora do clique: a orientação do tamanho pode mudar quando a miniatura carrega
+        const key = () => defaultKey(item);
         const input = card.querySelector(".qty-input");
-        card.querySelector(".btn-minus").addEventListener("click", () => setQuantity(key, Math.max(0, (state.order.get(key) || 0) - 1)));
-        card.querySelector(".btn-plus").addEventListener("click", () => setQuantity(key, (state.order.get(key) || 0) + 1));
-        input.addEventListener("change", (e) => { const v = parseInt(e.target.value, 10); setQuantity(key, isNaN(v) ? 0 : Math.max(0, v)); });
+        card.querySelector(".btn-minus").addEventListener("click", () => setQuantity(key(), Math.max(0, (state.order.get(key()) || 0) - 1)));
+        card.querySelector(".btn-plus").addEventListener("click", () => setQuantity(key(), (state.order.get(key()) || 0) + 1));
+        input.addEventListener("change", (e) => { const v = parseInt(e.target.value, 10); setQuantity(key(), isNaN(v) ? 0 : Math.max(0, v)); });
         input.addEventListener("wheel", (e) => {
           if (document.activeElement !== input) return;
           e.preventDefault();
-          setQuantity(key, Math.max(0, (state.order.get(key) || 0) + (e.deltaY < 0 ? 1 : -1)));
+          setQuantity(key(), Math.max(0, (state.order.get(key()) || 0) + (e.deltaY < 0 ? 1 : -1)));
         }, { passive: false });
+        const other = card.querySelector(".btn-other-size");
+        if (other) other.addEventListener("click", () => openModal(item.code));
       }
+      // a miniatura diz se a placa é deitada ou em pé: acerta a medida mostrada no card
+      const thumb = card.querySelector(".thumb-img");
+      thumb.addEventListener("load", () => {
+        if (!item.iw && thumb.naturalWidth) {
+          item.iw = thumb.naturalWidth; item.ih = thumb.naturalHeight;
+          const sz = card.querySelector(".plate-size");
+          if (sz) sz.textContent = cardSizeText(item);
+        }
+      });
       return card;
     }
 
@@ -2795,11 +2849,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const card = catalogSections.querySelector(`.plate-card[data-code="${CSS.escape(code)}"]`);
       if (!card) return;
       const total = qtyForCode(code);
+      const item = state.items.get(code);
       card.classList.toggle("has-qty", total > 0);
       const ind = card.querySelector(".indicator-qty");
-      if (ind) ind.textContent = total;
+      if (ind) ind.textContent = cardBadgeText(code);
       const input = card.querySelector(".qty-input");
-      if (input) input.value = total;
+      if (input) input.value = item && hasQuickQty(item) ? (state.order.get(defaultKey(item)) || 0) : total;
+      const other = card.querySelector(".plate-other");
+      if (other && item) other.textContent = cardOtherText(item);
     }
 
     /* =====================================================================
@@ -3098,7 +3155,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         { el: "#searchInput", title: "Buscar placas", text: "Digite o nome, o código ou o material. Ex.: extintor, saída, fotoluminescente." },
         { el: "#categoryChips", title: "Categorias", text: "Toque numa categoria para ir direto até ela." },
         { el: card && card.querySelector(".thumb-wrapper"), title: "Ver a placa", text: "Toque na imagem para ver a placa maior, escolher tamanho e material e pedir alteração de texto." },
-        { el: card && (card.querySelector(".qty-stepper") || card.querySelector(".btn-choose-size")), title: "Quantidade", text: "Use + e − para escolher a quantidade. Se aparecer “Escolher tamanho”, toque nele para ver as opções." },
+        { el: card && (card.querySelector(".qty-stepper") || card.querySelector(".btn-choose-size")), title: "Quantidade", text: "Use + e − para escolher a quantidade no tamanho padrão. Para outra medida, toque em “Outro tamanho”. Se aparecer “Escolher material”, toque nele para ver as opções." },
         m ? { el: "#btnToggleMobileCart", title: "Seu pedido", text: "Toque aqui para abrir o pedido. Lá você pode criar outros carrinhos, pedir placa fora do catálogo, preencher seus dados e enviar por WhatsApp ou e-mail." }
           : { el: "#orderPanel .order-header", title: "Seu pedido", text: "Tudo o que você escolher aparece aqui. Dá para ter vários carrinhos — um por obra ou por navio, por exemplo." },
         m ? null : { el: ".newplate-bar", title: "Não achou a placa?", text: "Peça uma placa fora do catálogo, com a medida e o texto que você precisar." },
