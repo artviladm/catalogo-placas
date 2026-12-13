@@ -3351,7 +3351,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const sel = item.materials.find(m => m.name === state.modal.mat);
       const off = sel && sel.name !== defaultMat(item);
       matSpec.innerHTML = (sel && sel.spec ? escapeHtml(sel.spec) : "") +
-        (off ? `<div class="mat-warn">⚠ Este material não é o padrão da norma (${escapeHtml(defaultMat(item))}). Use somente em locais onde a norma de sinalização de emergência não é exigida.</div>` : "");
+        (off ? `<div class="mat-warn">⚠ <b>Atenção:</b> este material não atende à norma de sinalização de emergência, que exige ${escapeHtml(defaultMat(item))}${/fotolumin/i.test(defaultMat(item)) ? " (brilha no escuro e não propaga chamas)" : ""}. Indicado apenas para locais onde a norma não é obrigatória. A escolha e a aplicação ficam sob responsabilidade do cliente.</div>` : "");
     }
     function matOptLabel(item, m, q) {
       return `${escapeHtml(m.name)}${m.name === defaultMat(item) ? `<span class="opt-default">padrão</span>` : ""}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;

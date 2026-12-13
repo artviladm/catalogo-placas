@@ -39,3 +39,90 @@ PCII-G006 a PCII-I006;10x20;personalizado
 PCII-A007 a PCII-J007;15x20;personalizado
 # Linhas 8 a 11: placas horizontais com texto
 PCII-A008 a PCII-J011;30x10;personalizado
+
+# =====================================================================
+# PCIP - PLACAS DE COMBATE A INCENDIO - PORTUGUES  (conferida em 13/12/2026)
+# =====================================================================
+
+# --- Excecoes (codigo exato) ---
+PCIP-G001;10x20;personalizado
+PCIP-H001;10x20;personalizado
+PCIP-I001;30x22,5;personalizado
+PCIP-J001;15x20;personalizado
+PCIP-J002;30x10;personalizado
+PCIP-F006;20x20;personalizado
+PCIP-G006;10x15;personalizado
+
+# --- Linhas da grade ---
+PCIP-A001 a PCIP-J001;13,3x20;personalizado
+PCIP-A002 a PCIP-J002;15x20;personalizado
+PCIP-A003 a PCIP-J003;30x10;personalizado
+PCIP-A004 a PCIP-J004;30x10;personalizado
+PCIP-A005 a PCIP-J005;30x10;personalizado
+PCIP-A006 a PCIP-J006;30x10;personalizado
+
+# =====================================================================
+# PRFI - PLACAS DE ROTA DE FUGA - INGLES  (conferida em 13/12/2026)
+# =====================================================================
+
+# --- Excecoes (codigo exato) ---
+PRFI-E001;10x30;personalizado
+PRFI-F001;10x30;personalizado
+PRFI-G001;10x30;personalizado
+PRFI-H001;10x30;personalizado
+PRFI-I001;30x10;personalizado
+PRFI-J001;30x10;personalizado
+PRFI-A005;30x15;personalizado
+PRFI-B005;30x15;personalizado
+
+# --- Linhas da grade ---
+PRFI-A001 a PRFI-J001;15x15;personalizado
+PRFI-A002 a PRFI-J002;30x10;personalizado
+PRFI-A003 a PRFI-J003;30x10;personalizado
+PRFI-A004 a PRFI-J004;30x10;personalizado
+PRFI-A005 a PRFI-J005;40x15;personalizado
+PRFI-A006 a PRFI-J006;40x15;personalizado
+PRFI-A007 a PRFI-J007;40x15;personalizado
+
+# =====================================================================
+# PRFP - PLACAS DE ROTA DE FUGA - PORTUGUES  (conferida em 13/12/2026)
+# =====================================================================
+
+# --- Excecoes (codigo exato) ---
+PRFP-A001;15x15;personalizado
+PRFP-B001;15x15;personalizado
+PRFP-C001;15x15;personalizado
+PRFP-D001;15x15;personalizado
+PRFP-G004;30x15;personalizado
+PRFP-H004;30x15;personalizado
+PRFP-I004;40x15;personalizado
+PRFP-J004;40x15;personalizado
+PRFP-I006;10x30;personalizado
+PRFP-J006;10x30;personalizado
+
+# --- Linhas da grade ---
+PRFP-A001 a PRFP-J001;30x10;personalizado
+PRFP-A002 a PRFP-J002;30x10;personalizado
+PRFP-A003 a PRFP-J003;30x10;personalizado
+PRFP-A004 a PRFP-J004;30x10;personalizado
+PRFP-A005 a PRFP-J005;40x15;personalizado
+PRFP-A006 a PRFP-J006;40x15;personalizado
+PRFP-A007 a PRFP-J007;10x30;personalizado
+
+# =====================================================================
+# PRFS - PLACAS DE ROTA DE FUGA - SIMBOLOS E SETAS  (conferida em 13/12/2026)
+# =====================================================================
+
+# --- Excecoes (codigo exato) ---
+PRFS-I001;25x7,5;personalizado
+PRFS-J001;25x7,5;personalizado
+PRFS-C006;40x15;personalizado
+PRFS-D006;40x15;personalizado
+
+# --- Linhas da grade ---
+PRFS-A001 a PRFS-J001;15x15;personalizado
+PRFS-A002 a PRFS-J002;15x15;personalizado
+PRFS-A003 a PRFS-J003;15x15;personalizado
+PRFS-A004 a PRFS-J004;15x15;personalizado
+PRFS-A005 a PRFS-J005;15x15;personalizado
+PRFS-A006 a PRFS-J006;15x15;personalizado
