@@ -1419,6 +1419,10 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     .modal-info .mi-mat { font-size: 0.8rem; } .modal-info .mi-mat small { color: var(--text-muted); }
     .mat-spec { font-size: 0.75rem; color: var(--text-muted); background: var(--bg); border-radius: 6px; padding: 0.4rem 0.55rem; line-height: 1.4; white-space: pre-line; }
     .mat-spec:empty { display: none; }
+    .prot-spec { font-size: 0.75rem; line-height: 1.4; border-radius: 6px; padding: 0.45rem 0.6rem; background: #f0f9ff; border: 1px solid #bae6fd; color: #075985; }
+    .prot-spec .pros { color: #166534; } .prot-spec .cons { color: #9a3412; }
+    .prot-spec.none { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .order-item-prot { font-size: 0.68rem; color: #0369a1; font-weight: 600; }
     .order-item-mat { font-size: 0.68rem; font-weight: 600; color: var(--text); }
     .order-item-name { font-size: 0.72rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .suggest-box { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 10px 25px -8px rgba(0,0,0,0.2); z-index: 35; max-height: 340px; overflow-y: auto; }
@@ -1665,6 +1669,11 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           <div class="size-options" id="matOptions"></div>
           <div class="mat-spec" id="matSpec"></div>
         </div>
+        <div class="size-picker" id="protPicker">
+          <div class="size-picker-title" id="protTitle">Escolha a proteção</div>
+          <div class="size-options" id="protOptions"></div>
+          <div class="prot-spec" id="protSpec"></div>
+        </div>
         <div class="size-picker" id="sizePicker" style="display:none;">
           <div class="size-picker-title" id="sizeTitle">Escolha o tamanho <small>(largura × altura)</small></div>
           <div class="size-options" id="sizeOptions"></div>
@@ -1824,6 +1833,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           <div class="f s2"><label for="npH">Altura (cm) <span class="req">*</span></label><input id="npH" inputmode="decimal"><span class="err">Obrigatório.</span></div>
           <div class="f s2"><label for="npQty">Quantidade <span class="req">*</span></label><input id="npQty" type="number" min="1" value="1"><span class="err">Mín. 1.</span></div>
           <div class="f"><label for="npMat">Material</label><select id="npMat"></select></div>
+          <div class="f"><label for="npProt">Proteção</label><select id="npProt"></select></div>
         </div>
       </form>
       <div class="form-actions">
@@ -1901,7 +1911,23 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
     const IMAGE_EXT_PRIORITY = { jpg: 4, jpeg: 3, png: 2, webp: 1 };
     const COD_PERSONALIZADA = "PERSONALIZADA";   // placa fora do catálogo
-    const MAX_OBS = 200;                         // limite de caracteres da observação
+    const MAX_OBS = 200;
+    // Proteção da impressão ("" = padrão: verniz UV)
+    const PROT = {
+      "":  { name: "Verniz UV", short: "verniz UV",
+             pros: "Mais resistente ao sol e à chuva: desbota menos. Ideal para área externa.",
+             cons: "Arranha com mais facilidade." },
+      pb:  { name: "Película brilho", short: "película brilho",
+             pros: "Protege mais contra arranhões e limpeza pesada (produtos, pano, contato). Acabamento brilhante.",
+             cons: "Menos resistente se ficar exposta ao sol e à chuva." },
+      pf:  { name: "Película fosca", short: "película fosca",
+             pros: "Protege mais contra arranhões e limpeza pesada (produtos, pano, contato). Acabamento fosco, sem reflexo.",
+             cons: "Menos resistente se ficar exposta ao sol e à chuva." },
+      sp:  { name: "Sem proteção", short: "sem proteção",
+             pros: "Opção mais simples.",
+             cons: "Desbota e arranha com mais facilidade. Indicada só para uso interno ou temporário." }
+    };
+    const PROT_IDS = ["", "pb", "pf", "sp"];                         // limite de caracteres da observação
     const LAST_CLIENT_KEY = "catalogo_placas_ultimo_cliente";
     const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
 
@@ -2413,15 +2439,17 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
     // Chave de uma linha do carrinho: "CODIGO" | "CODIGO|20x30" | "CODIGO|p:25x37.5|ACM" | "CODIGO||ACM"
     // + 4º pedaço opcional: id da observação de uma versão personalizada ("CODIGO|20x30|ACM|n:abc")
-    function lineKey(code, sizeId, mat, nid) {
+    // 5º pedaço opcional: proteção diferente do padrão (verniz) -> "CODIGO|20x30|ACM||pf"
+    function lineKey(code, sizeId, mat, nid, prot) {
       const m = String(mat || "").replace(/\|/g, "/");
+      if (prot && PROT[prot]) return `${code}|${sizeId || ""}|${m}|${nid || ""}|${prot}`;
       if (nid) return `${code}|${sizeId || ""}|${m}|${nid}`;
       if (!sizeId && !m) return code;
       return m ? `${code}|${sizeId || ""}|${m}` : `${code}|${sizeId}`;
     }
     function parseLineKey(key) {
       const p = key.split("|");
-      return { code: p[0], sizeId: p[1] || "", mat: p[2] || "", nid: p[3] || "" };
+      return { code: p[0], sizeId: p[1] || "", mat: p[2] || "", nid: p[3] || "", prot: PROT[p[4]] ? p[4] : "" };
     }
     function noteText(nid) { return nid ? (state.notes[nid] || "") : ""; }
     function newNoteId() { return "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
@@ -2752,10 +2780,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     function hasMoreSizes(item) {
       return !!(item.sizes && (item.sizes.fixed.length > 1 || item.sizes.custom));
     }
-    function hasMoreOptions(item) { return hasMoreSizes(item) || needsMaterialChoice(item); }
-    function moreOptionsLabel(item) {
-      return needsMaterialChoice(item) ? (hasMoreSizes(item) ? "Outras opções" : "Outro material") : "Outro tamanho";
-    }
+    function hasMoreOptions(item) { return true; } // sempre dá para escolher a proteção
+    function moreOptionsLabel(item) { return "Outras opções"; }
     function defaultKey(item) {
       const d = defaultSize(item);
       return lineKey(item.code, d ? d.id : "", defaultMat(item));
@@ -2763,13 +2789,13 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     function cardBadgeText(code) {
       const total = qtyForCode(code);
       let lines = 0; const mats = new Set();
-      state.order.forEach((q, k) => { const p = parseLineKey(k); if (q > 0 && p.code === code) { lines++; mats.add(p.mat); } });
+      state.order.forEach((q, k) => { const p = parseLineKey(k); if (q > 0 && p.code === code) { lines++; mats.add(p.mat + "|" + p.prot); } });
       return lines > 1 ? `${total} · ${lines} ${mats.size > 1 ? "opç." : "tam."}` : String(total);
     }
     function cardOtherText(item) {
       if (!hasQuickQty(item)) return "";
       const other = qtyForCode(item.code) - (state.order.get(defaultKey(item)) || 0);
-      return other > 0 ? `+ ${other} em ${needsMaterialChoice(item) ? "outras opções" : "outro tamanho"}` : "";
+      return other > 0 ? `+ ${other} em outras opções` : "";
     }
     function cardSizeText(item) {
       const d = defaultSize(item);
@@ -2894,7 +2920,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           s = fi >= 0 ? fi + 1 : 500;
         }
         const pk = parseLineKey(key);
-        return [base, s + (pk.nid ? 1000 : 0), (pk.mat || "") + "|" + noteText(pk.nid) + "|" + key];
+        return [base, s + (pk.nid ? 1000 : 0), (pk.mat || "") + "|" + PROT_IDS.indexOf(pk.prot) + "|" + noteText(pk.nid) + "|" + key];
       };
       return entries.sort((a, b) => {
         const pa = pos(a[0]), pb = pos(b[0]);
@@ -2935,7 +2961,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         orderEmptyState.style.display = "none";
         const frag = document.createDocumentFragment();
         entries.forEach(([key, qty]) => {
-          const { code, sizeId, mat, nid } = parseLineKey(key);
+          const { code, sizeId, mat, nid, prot } = parseLineKey(key);
           const isNew = code === COD_PERSONALIZADA;
           const item = state.items.get(code) || (isNew
             ? { code, name: "Placa fora do catálogo", category: "Personalizada", url: "", color: "#f59e0b" }
@@ -2950,6 +2976,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
               ${item.name ? `<div class="order-item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>` : ""}
               ${sizeId ? `<div class="order-item-size">${escapeHtml(isNew ? sizeLabel(sizeId).replace(" (personalizado)", "") : sizeLabel(sizeId))}</div>` : ""}
               ${mat ? `<div class="order-item-mat">${escapeHtml(mat)}</div>` : ""}
+              ${prot ? `<div class="order-item-prot">🛡 ${escapeHtml(PROT[prot].name)}</div>` : ""}
               ${nid ? `<div class="order-item-alt">✏️ ${escapeHtml(noteText(nid))}<button type="button" data-edit-note>editar</button></div>` : ""}
               <div class="order-item-cat">${escapeHtml(item.category)}</div>
             </div>
@@ -3255,7 +3282,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const item = state.items.get(code);
       if (!item) return;
       const ds = defaultSize(item);
-      state.modal = { code, sizeId: ds ? ds.id : null, mat: defaultMat(item), ratio: 1 };
+      state.modal = { code, sizeId: ds ? ds.id : null, mat: defaultMat(item), prot: "", ratio: 1 };
       modalCode.textContent = displayCode(item);
       modalCode.title = item.code;
       modalCat.textContent = item.category;
@@ -3279,6 +3306,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       } else {
         matPicker.style.display = "none";
       }
+      $("protTitle").textContent = `${step++}. Escolha a proteção`;
+      renderProtOptions();
       if (item.sizes) $("sizeTitle").innerHTML = `${step++}. Escolha o tamanho <small>(largura × altura)</small>`;
       state.modal.qtyStep = step;
 
@@ -3306,7 +3335,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const item = state.items.get(state.modal.code);
       sizeOptions.innerHTML = "";
       orientedSizes(item).forEach(f => {
-        const q = state.order.get(lineKey(item.code, f.id, state.modal.mat)) || 0;
+        const q = state.order.get(lineKey(item.code, f.id, state.modal.mat, "", state.modal.prot)) || 0;
         const b = document.createElement("button");
         b.type = "button";
         b.className = "size-opt" + (state.modal.sizeId === f.id ? " active" : "");
@@ -3353,6 +3382,23 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       matSpec.innerHTML = (sel && sel.spec ? escapeHtml(sel.spec) : "") +
         (off ? `<div class="mat-warn">⚠ <b>Atenção:</b> este material não atende à norma de sinalização de emergência, que exige ${escapeHtml(defaultMat(item))} (brilha no escuro e não propaga chamas). Indicado apenas para locais onde a norma não é obrigatória. A escolha e a aplicação ficam sob responsabilidade do cliente.</div>` : "");
     }
+    function renderProtOptions() {
+      const box = $("protOptions"), code = state.modal.code;
+      box.innerHTML = "";
+      PROT_IDS.forEach(id => {
+        let q = 0;
+        state.order.forEach((v, k) => { const p = parseLineKey(k); if (p.code === code && p.prot === id) q += v; });
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "size-opt" + (state.modal.prot === id ? " active" : "");
+        b.innerHTML = `${escapeHtml(PROT[id].name)}${id === "" ? `<span class="opt-default">padrão</span>` : ""}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
+        b.onclick = () => { state.modal.prot = id; renderProtOptions(); if (state.items.get(code).sizes) renderSizeOptions(); updateModalQtyUI(); };
+        box.appendChild(b);
+      });
+      const pr = PROT[state.modal.prot], spec = $("protSpec");
+      spec.className = "prot-spec" + (state.modal.prot === "sp" ? " none" : "");
+      spec.innerHTML = `<span class="pros">✔ ${escapeHtml(pr.pros)}</span><br><span class="cons">✖ ${escapeHtml(pr.cons)}</span>`;
+    }
     function matOptLabel(item, m, q) {
       return `${escapeHtml(m.name)}${m.name === defaultMat(item) ? `<span class="opt-default">padrão</span>` : ""}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
     }
@@ -3383,12 +3429,12 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     }
 
     function currentModalKey() {
-      const { code, sizeId, mat } = state.modal;
+      const { code, sizeId, mat, prot } = state.modal;
       if (!code) return null;
       const item = state.items.get(code);
       if (needsMaterialChoice(item) && !mat) return null;
       if (item.sizes && !sizeId) return null;
-      return lineKey(code, item.sizes ? sizeId : "", mat);
+      return lineKey(code, item.sizes ? sizeId : "", mat, "", prot);
     }
 
     function updateModalQtyUI() {
@@ -3397,7 +3443,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const item = state.items.get(code);
       const key = currentModalKey();
       modalQtyRow.classList.toggle("locked", !key);
-      const choosing = item.sizes || needsMaterialChoice(item);
+      const choosing = true; // sempre há a escolha da proteção
       if (!key) {
         modalQtyHint.textContent = needsMaterialChoice(item) && !state.modal.mat
           ? "Escolha o material acima para definir a quantidade."
@@ -3406,7 +3452,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             : "Escolha um tamanho acima para definir a quantidade.";
         modalQtyInput.value = 0;
       } else {
-        const opts = [item.sizes ? sizeLabel(state.modal.sizeId) : "", needsMaterialChoice(item) ? state.modal.mat : ""].filter(Boolean).join(" · ");
+        const opts = [item.sizes ? sizeLabel(state.modal.sizeId) : "", needsMaterialChoice(item) ? state.modal.mat : "", PROT[state.modal.prot].name].filter(Boolean).join(" · ");
         modalQtyHint.textContent = choosing ? `${state.modal.qtyStep}. Quantidade (${opts}):` : "Quantidade:";
         modalQtyInput.value = state.order.get(key) || 0;
       }
@@ -3416,7 +3462,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         modalVariants.textContent = lines.length
           ? "No carrinho: " + lines.map(([k, q]) => {
               const p = parseLineKey(k);
-              return `${q}× ` + [p.sizeId ? sizeLabel(p.sizeId) : "", p.mat].filter(Boolean).join(" · ");
+              return `${q}× ` + [p.sizeId ? sizeLabel(p.sizeId) : "", p.mat, p.prot ? PROT[p.prot].name : ""].filter(Boolean).join(" · ");
             }).join("  |  ")
           : "";
         if (item.sizes && sizeOptions.children.length) {
@@ -3424,10 +3470,11 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           Array.from(sizeOptions.querySelectorAll(".size-opt")).forEach((b, i) => {
             const f = orientedSizes(item)[i];
             if (!f) return;
-            const q = state.order.get(lineKey(code, f.id, state.modal.mat)) || 0;
+            const q = state.order.get(lineKey(code, f.id, state.modal.mat, "", state.modal.prot)) || 0;
             b.innerHTML = sizeOptLabel(item, f, q);
           });
         }
+        renderProtOptions();
         if (needsMaterialChoice(item)) {
           Array.from(matOptions.querySelectorAll(".size-opt")).forEach((b, i) => {
             const m = item.materials[i]; if (!m) return;
@@ -3447,10 +3494,10 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const base = currentModalKey();
       if (!base) { showToast("Escolha primeiro o material/tamanho da placa."); return; }
       const qty = Math.max(1, parseInt(altQty.value, 10) || 1);
-      const { code, sizeId, mat } = parseLineKey(base);
+      const { code, sizeId, mat, prot } = parseLineKey(base);
       const nid = newNoteId();
       state.notes[nid] = text.slice(0, MAX_OBS);
-      setQuantity(lineKey(code, sizeId, mat, nid), qty);
+      setQuantity(lineKey(code, sizeId, mat, nid, prot), qty);
       altText.value = ""; altQty.value = 1; $("altCount").textContent = `0/${MAX_OBS}`;
       showToast("Versão com alteração adicionada ao carrinho.");
     }
@@ -3461,7 +3508,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const lines = orderedEntries().filter(([k]) => { const p = parseLineKey(k); return p.code === code && p.nid; });
       altList.innerHTML = lines.map(([k, q]) => {
         const p = parseLineKey(k);
-        const opts = [p.sizeId ? sizeLabel(p.sizeId) : "", p.mat].filter(Boolean).join(" · ");
+        const opts = [p.sizeId ? sizeLabel(p.sizeId) : "", p.mat, p.prot ? PROT[p.prot].name : ""].filter(Boolean).join(" · ");
         return `<div class="alt-item" data-key="${escapeHtml(k)}">✏️
           <div class="ai-text"><strong>${q}×</strong> ${escapeHtml(noteText(p.nid))}${opts ? `<br><small>${escapeHtml(opts)}</small>` : ""}</div>
           <button type="button" data-act="edit" title="Editar">✎</button>
@@ -3511,6 +3558,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const sel = $("npMat");
       const mats = Array.from(state.sheet.mats.values()).map(m => m.name);
       sel.innerHTML = `<option value="">Não sei / o vendedor indica</option>` + mats.map(m => `<option>${escapeHtml(m)}</option>`).join("");
+      $("npProt").innerHTML = PROT_IDS.map(id => `<option value="${id}">${escapeHtml(PROT[id].name)}${id === "" ? " (padrão)" : ""}</option>`).join("");
       ["npDesc", "npW", "npH"].forEach(id => { $(id).value = ""; $(id).closest(".f").classList.remove("invalid"); });
       $("npQty").value = 1;
       openDialog(newPlateModal);
@@ -3525,7 +3573,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       if (Object.values(bad).some(Boolean)) return;
       const nid = newNoteId();
       state.notes[nid] = desc;
-      setQuantity(lineKey(COD_PERSONALIZADA, `p:${fmtDim(w, ".")}x${fmtDim(h, ".")}`, $("npMat").value, nid), q);
+      setQuantity(lineKey(COD_PERSONALIZADA, `p:${fmtDim(w, ".")}x${fmtDim(h, ".")}`, $("npMat").value, nid, $("npProt").value), q);
       closeDialog(newPlateModal);
       showToast("Placa fora do catálogo adicionada ao carrinho.");
     }
@@ -3813,9 +3861,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     }
 
     // Linha para a macro do Corel: CODIGO;QTD;TAMANHO;MATERIAL;Nome  (campos vazios no meio ficam ";;")
-    // 6º campo = observação da alteração ("OBS: ...")
+    // 6º campo = observação da alteração ("OBS: ...") — 7º campo = tipo de impressão (vem pelo material)
     function macroLine(key, qty) {
-      const { code, sizeId, mat, nid } = parseLineKey(key);
+      const { code, sizeId, mat, nid, prot } = parseLineKey(key);
       const item = state.items.get(code);
       const isNew = code === COD_PERSONALIZADA;
       const clean = (t) => String(t || "").replace(/[;\r\n]+/g, " ").trim();
@@ -3824,9 +3872,18 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         sizeId ? sizeMacro(sizeId) + (sizeId.startsWith("p:") && !isNew ? " (personalizado)" : "") : "",
         clean(mat),
         isNew ? "Placa fora do catálogo" : clean(item && item.name),
-        obs ? "OBS: " + obs : ""];
+        obs ? "OBS: " + obs : "",
+        printType(mat, prot)];
       while (f.length > 2 && !f[f.length - 1]) f.pop();
       return f.join(";");
+    }
+    // Tipo de impressão pelo material: PS 1mm = impressão direta; qualquer outro = impressão digital (sempre com verniz UV)
+    // + proteção escolhida (padrão verniz UV)
+    function printType(mat, prot) {
+      const pr = PROT[prot || ""];
+      const imp = !mat ? "" : /^\s*PS\s*1\s*mm/i.test(mat) ? "Impressão direta" : "Impressão digital";
+      if (!imp) return "Proteção: " + pr.short;
+      return prot === "sp" ? `${imp} sem proteção` : `${imp} + ${pr.short}`;
     }
     function countCustomLines() {
       let n = 0;
@@ -3910,14 +3967,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
     function downloadCsv() {
       if (state.order.size === 0) { alert("Este carrinho está vazio. Adicione placas antes de baixar o CSV."); return; }
-      const rows = ["codigo;quantidade;tamanho;material;nome;categoria;observacao"];
+      const rows = ["codigo;quantidade;tamanho;material;nome;categoria;observacao;impressao"];
       const clean = (t) => String(t || "").replace(/[;\r\n]+/g, " ").trim();
       orderedEntries().forEach(([key, qty]) => {
-        const { code, sizeId, mat, nid } = parseLineKey(key);
+        const { code, sizeId, mat, nid, prot } = parseLineKey(key);
         const item = state.items.get(code);
         const isNew = code === COD_PERSONALIZADA;
         rows.push([code, qty, sizeId ? sizeMacro(sizeId) + (sizeId.startsWith("p:") && !isNew ? " (personalizado)" : "") : "",
-          clean(mat), isNew ? "Placa fora do catálogo" : clean(item && item.name), item ? item.category : "", clean(noteText(nid))].join(";"));
+          clean(mat), isNew ? "Placa fora do catálogo" : clean(item && item.name), item ? item.category : "", clean(noteText(nid)), printType(mat, prot)].join(";"));
       });
       const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
