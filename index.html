@@ -1423,6 +1423,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     .prot-spec .pros { color: #166534; } .prot-spec .cons { color: #9a3412; }
     .prot-spec.none { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
     .order-item-prot { font-size: 0.68rem; color: #0369a1; font-weight: 600; }
+    .order-item-fix { font-size: 0.68rem; color: #6d28d9; font-weight: 600; }
     .order-item-mat { font-size: 0.68rem; font-weight: 600; color: var(--text); }
     .order-item-name { font-size: 0.72rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .suggest-box { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 10px 25px -8px rgba(0,0,0,0.2); z-index: 35; max-height: 340px; overflow-y: auto; }
@@ -1674,6 +1675,11 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           <div class="size-options" id="protOptions"></div>
           <div class="prot-spec" id="protSpec"></div>
         </div>
+        <div class="size-picker" id="fixPicker">
+          <div class="size-picker-title" id="fixTitle">Escolha a fixação</div>
+          <div class="size-options" id="fixOptions"></div>
+          <div class="mat-spec" id="fixSpec"></div>
+        </div>
         <div class="size-picker" id="sizePicker" style="display:none;">
           <div class="size-picker-title" id="sizeTitle">Escolha o tamanho <small>(largura × altura)</small></div>
           <div class="size-options" id="sizeOptions"></div>
@@ -1834,6 +1840,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           <div class="f s2"><label for="npQty">Quantidade <span class="req">*</span></label><input id="npQty" type="number" min="1" value="1"><span class="err">Mín. 1.</span></div>
           <div class="f"><label for="npMat">Material</label><select id="npMat"></select></div>
           <div class="f"><label for="npProt">Proteção</label><select id="npProt"></select></div>
+          <div class="f"><label for="npFix">Fixação</label><select id="npFix"></select></div>
         </div>
       </form>
       <div class="form-actions">
@@ -1927,7 +1934,13 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
              pros: "Opção mais simples.",
              cons: "Desbota e arranha com mais facilidade. Indicada só para uso interno ou temporário." }
     };
-    const PROT_IDS = ["", "pb", "pf", "sp"];                         // limite de caracteres da observação
+    const PROT_IDS = ["", "pb", "pf", "sp"];
+    // Fixação ("" = padrão: fita dupla face)
+    const FIX = {
+      "": { name: "Fita dupla face", info: "A placa vai com fita dupla face no verso, pronta para colar." },
+      sf: { name: "Sem fixação", info: "A placa vai sem fita no verso. Para quem vai fixar com parafuso, rebite ou cola própria." }
+    };
+    const FIX_IDS = ["", "sf"];                         // limite de caracteres da observação
     const LAST_CLIENT_KEY = "catalogo_placas_ultimo_cliente";
     const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
 
@@ -2440,16 +2453,19 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     // Chave de uma linha do carrinho: "CODIGO" | "CODIGO|20x30" | "CODIGO|p:25x37.5|ACM" | "CODIGO||ACM"
     // + 4º pedaço opcional: id da observação de uma versão personalizada ("CODIGO|20x30|ACM|n:abc")
     // 5º pedaço opcional: proteção diferente do padrão (verniz) -> "CODIGO|20x30|ACM||pf"
-    function lineKey(code, sizeId, mat, nid, prot) {
+    // 6º pedaço opcional: fixação diferente do padrão (fita)     -> "CODIGO|20x30|ACM|||sf"
+    function lineKey(code, sizeId, mat, nid, prot, fix) {
       const m = String(mat || "").replace(/\|/g, "/");
-      if (prot && PROT[prot]) return `${code}|${sizeId || ""}|${m}|${nid || ""}|${prot}`;
+      const pr = prot && PROT[prot] ? prot : "", fx = fix && FIX[fix] ? fix : "";
+      if (fx) return `${code}|${sizeId || ""}|${m}|${nid || ""}|${pr}|${fx}`;
+      if (pr) return `${code}|${sizeId || ""}|${m}|${nid || ""}|${pr}`;
       if (nid) return `${code}|${sizeId || ""}|${m}|${nid}`;
       if (!sizeId && !m) return code;
       return m ? `${code}|${sizeId || ""}|${m}` : `${code}|${sizeId}`;
     }
     function parseLineKey(key) {
       const p = key.split("|");
-      return { code: p[0], sizeId: p[1] || "", mat: p[2] || "", nid: p[3] || "", prot: PROT[p[4]] ? p[4] : "" };
+      return { code: p[0], sizeId: p[1] || "", mat: p[2] || "", nid: p[3] || "", prot: PROT[p[4]] ? p[4] || "" : "", fix: FIX[p[5]] ? p[5] || "" : "" };
     }
     function noteText(nid) { return nid ? (state.notes[nid] || "") : ""; }
     function newNoteId() { return "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
@@ -2789,7 +2805,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     function cardBadgeText(code) {
       const total = qtyForCode(code);
       let lines = 0; const mats = new Set();
-      state.order.forEach((q, k) => { const p = parseLineKey(k); if (q > 0 && p.code === code) { lines++; mats.add(p.mat + "|" + p.prot); } });
+      state.order.forEach((q, k) => { const p = parseLineKey(k); if (q > 0 && p.code === code) { lines++; mats.add(p.mat + "|" + p.prot + "|" + p.fix); } });
       return lines > 1 ? `${total} · ${lines} ${mats.size > 1 ? "opç." : "tam."}` : String(total);
     }
     function cardOtherText(item) {
@@ -2920,7 +2936,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           s = fi >= 0 ? fi + 1 : 500;
         }
         const pk = parseLineKey(key);
-        return [base, s + (pk.nid ? 1000 : 0), (pk.mat || "") + "|" + PROT_IDS.indexOf(pk.prot) + "|" + noteText(pk.nid) + "|" + key];
+        return [base, s + (pk.nid ? 1000 : 0), (pk.mat || "") + "|" + PROT_IDS.indexOf(pk.prot) + FIX_IDS.indexOf(pk.fix) + "|" + noteText(pk.nid) + "|" + key];
       };
       return entries.sort((a, b) => {
         const pa = pos(a[0]), pb = pos(b[0]);
@@ -2961,7 +2977,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         orderEmptyState.style.display = "none";
         const frag = document.createDocumentFragment();
         entries.forEach(([key, qty]) => {
-          const { code, sizeId, mat, nid, prot } = parseLineKey(key);
+          const { code, sizeId, mat, nid, prot, fix } = parseLineKey(key);
           const isNew = code === COD_PERSONALIZADA;
           const item = state.items.get(code) || (isNew
             ? { code, name: "Placa fora do catálogo", category: "Personalizada", url: "", color: "#f59e0b" }
@@ -2977,6 +2993,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
               ${sizeId ? `<div class="order-item-size">${escapeHtml(isNew ? sizeLabel(sizeId).replace(" (personalizado)", "") : sizeLabel(sizeId))}</div>` : ""}
               ${mat ? `<div class="order-item-mat">${escapeHtml(mat)}</div>` : ""}
               ${prot ? `<div class="order-item-prot">🛡 ${escapeHtml(PROT[prot].name)}</div>` : ""}
+              ${fix ? `<div class="order-item-fix">📌 ${escapeHtml(FIX[fix].name)}</div>` : ""}
               ${nid ? `<div class="order-item-alt">✏️ ${escapeHtml(noteText(nid))}<button type="button" data-edit-note>editar</button></div>` : ""}
               <div class="order-item-cat">${escapeHtml(item.category)}</div>
             </div>
@@ -3282,7 +3299,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const item = state.items.get(code);
       if (!item) return;
       const ds = defaultSize(item);
-      state.modal = { code, sizeId: ds ? ds.id : null, mat: defaultMat(item), prot: "", ratio: 1 };
+      state.modal = { code, sizeId: ds ? ds.id : null, mat: defaultMat(item), prot: "", fix: "", ratio: 1 };
       modalCode.textContent = displayCode(item);
       modalCode.title = item.code;
       modalCat.textContent = item.category;
@@ -3308,6 +3325,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       }
       $("protTitle").textContent = `${step++}. Escolha a proteção`;
       renderProtOptions();
+      $("fixTitle").textContent = `${step++}. Escolha a fixação`;
+      renderFixOptions();
       if (item.sizes) $("sizeTitle").innerHTML = `${step++}. Escolha o tamanho <small>(largura × altura)</small>`;
       state.modal.qtyStep = step;
 
@@ -3335,7 +3354,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const item = state.items.get(state.modal.code);
       sizeOptions.innerHTML = "";
       orientedSizes(item).forEach(f => {
-        const q = state.order.get(lineKey(item.code, f.id, state.modal.mat, "", state.modal.prot)) || 0;
+        const q = state.order.get(lineKey(item.code, f.id, state.modal.mat, "", state.modal.prot, state.modal.fix)) || 0;
         const b = document.createElement("button");
         b.type = "button";
         b.className = "size-opt" + (state.modal.sizeId === f.id ? " active" : "");
@@ -3399,6 +3418,21 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       spec.className = "prot-spec" + (state.modal.prot === "sp" ? " none" : "");
       spec.innerHTML = `<span class="pros">✔ ${escapeHtml(pr.pros)}</span><br><span class="cons">✖ ${escapeHtml(pr.cons)}</span>`;
     }
+    function renderFixOptions() {
+      const box = $("fixOptions"), code = state.modal.code;
+      box.innerHTML = "";
+      FIX_IDS.forEach(id => {
+        let q = 0;
+        state.order.forEach((v, k) => { const p = parseLineKey(k); if (p.code === code && p.fix === id) q += v; });
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "size-opt" + (state.modal.fix === id ? " active" : "");
+        b.innerHTML = `${escapeHtml(FIX[id].name)}${id === "" ? `<span class="opt-default">padrão</span>` : ""}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
+        b.onclick = () => { state.modal.fix = id; renderFixOptions(); if (state.items.get(code).sizes) renderSizeOptions(); updateModalQtyUI(); };
+        box.appendChild(b);
+      });
+      $("fixSpec").textContent = FIX[state.modal.fix].info;
+    }
     function matOptLabel(item, m, q) {
       return `${escapeHtml(m.name)}${m.name === defaultMat(item) ? `<span class="opt-default">padrão</span>` : ""}${q ? ` <span class="size-opt-qty">${q}</span>` : ""}`;
     }
@@ -3429,12 +3463,12 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     }
 
     function currentModalKey() {
-      const { code, sizeId, mat, prot } = state.modal;
+      const { code, sizeId, mat, prot, fix } = state.modal;
       if (!code) return null;
       const item = state.items.get(code);
       if (needsMaterialChoice(item) && !mat) return null;
       if (item.sizes && !sizeId) return null;
-      return lineKey(code, item.sizes ? sizeId : "", mat, "", prot);
+      return lineKey(code, item.sizes ? sizeId : "", mat, "", prot, fix);
     }
 
     function updateModalQtyUI() {
@@ -3452,7 +3486,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             : "Escolha um tamanho acima para definir a quantidade.";
         modalQtyInput.value = 0;
       } else {
-        const opts = [item.sizes ? sizeLabel(state.modal.sizeId) : "", needsMaterialChoice(item) ? state.modal.mat : "", PROT[state.modal.prot].name].filter(Boolean).join(" · ");
+        const opts = [item.sizes ? sizeLabel(state.modal.sizeId) : "", needsMaterialChoice(item) ? state.modal.mat : "", PROT[state.modal.prot].name, FIX[state.modal.fix].name].filter(Boolean).join(" · ");
         modalQtyHint.textContent = choosing ? `${state.modal.qtyStep}. Quantidade (${opts}):` : "Quantidade:";
         modalQtyInput.value = state.order.get(key) || 0;
       }
@@ -3462,7 +3496,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         modalVariants.textContent = lines.length
           ? "No carrinho: " + lines.map(([k, q]) => {
               const p = parseLineKey(k);
-              return `${q}× ` + [p.sizeId ? sizeLabel(p.sizeId) : "", p.mat, p.prot ? PROT[p.prot].name : ""].filter(Boolean).join(" · ");
+              return `${q}× ` + [p.sizeId ? sizeLabel(p.sizeId) : "", p.mat, p.prot ? PROT[p.prot].name : "", p.fix ? FIX[p.fix].name : ""].filter(Boolean).join(" · ");
             }).join("  |  ")
           : "";
         if (item.sizes && sizeOptions.children.length) {
@@ -3470,11 +3504,12 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           Array.from(sizeOptions.querySelectorAll(".size-opt")).forEach((b, i) => {
             const f = orientedSizes(item)[i];
             if (!f) return;
-            const q = state.order.get(lineKey(code, f.id, state.modal.mat, "", state.modal.prot)) || 0;
+            const q = state.order.get(lineKey(code, f.id, state.modal.mat, "", state.modal.prot, state.modal.fix)) || 0;
             b.innerHTML = sizeOptLabel(item, f, q);
           });
         }
         renderProtOptions();
+        renderFixOptions();
         if (needsMaterialChoice(item)) {
           Array.from(matOptions.querySelectorAll(".size-opt")).forEach((b, i) => {
             const m = item.materials[i]; if (!m) return;
@@ -3494,10 +3529,10 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const base = currentModalKey();
       if (!base) { showToast("Escolha primeiro o material/tamanho da placa."); return; }
       const qty = Math.max(1, parseInt(altQty.value, 10) || 1);
-      const { code, sizeId, mat, prot } = parseLineKey(base);
+      const { code, sizeId, mat, prot, fix } = parseLineKey(base);
       const nid = newNoteId();
       state.notes[nid] = text.slice(0, MAX_OBS);
-      setQuantity(lineKey(code, sizeId, mat, nid, prot), qty);
+      setQuantity(lineKey(code, sizeId, mat, nid, prot, fix), qty);
       altText.value = ""; altQty.value = 1; $("altCount").textContent = `0/${MAX_OBS}`;
       showToast("Versão com alteração adicionada ao carrinho.");
     }
@@ -3508,7 +3543,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const lines = orderedEntries().filter(([k]) => { const p = parseLineKey(k); return p.code === code && p.nid; });
       altList.innerHTML = lines.map(([k, q]) => {
         const p = parseLineKey(k);
-        const opts = [p.sizeId ? sizeLabel(p.sizeId) : "", p.mat, p.prot ? PROT[p.prot].name : ""].filter(Boolean).join(" · ");
+        const opts = [p.sizeId ? sizeLabel(p.sizeId) : "", p.mat, p.prot ? PROT[p.prot].name : "", p.fix ? FIX[p.fix].name : ""].filter(Boolean).join(" · ");
         return `<div class="alt-item" data-key="${escapeHtml(k)}">✏️
           <div class="ai-text"><strong>${q}×</strong> ${escapeHtml(noteText(p.nid))}${opts ? `<br><small>${escapeHtml(opts)}</small>` : ""}</div>
           <button type="button" data-act="edit" title="Editar">✎</button>
@@ -3558,6 +3593,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const sel = $("npMat");
       const mats = Array.from(state.sheet.mats.values()).map(m => m.name);
       sel.innerHTML = `<option value="">Não sei / o vendedor indica</option>` + mats.map(m => `<option>${escapeHtml(m)}</option>`).join("");
+      $("npFix").innerHTML = FIX_IDS.map(id => `<option value="${id}">${escapeHtml(FIX[id].name)}${id === "" ? " (padrão)" : ""}</option>`).join("");
       $("npProt").innerHTML = PROT_IDS.map(id => `<option value="${id}">${escapeHtml(PROT[id].name)}${id === "" ? " (padrão)" : ""}</option>`).join("");
       ["npDesc", "npW", "npH"].forEach(id => { $(id).value = ""; $(id).closest(".f").classList.remove("invalid"); });
       $("npQty").value = 1;
@@ -3573,7 +3609,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       if (Object.values(bad).some(Boolean)) return;
       const nid = newNoteId();
       state.notes[nid] = desc;
-      setQuantity(lineKey(COD_PERSONALIZADA, `p:${fmtDim(w, ".")}x${fmtDim(h, ".")}`, $("npMat").value, nid, $("npProt").value), q);
+      setQuantity(lineKey(COD_PERSONALIZADA, `p:${fmtDim(w, ".")}x${fmtDim(h, ".")}`, $("npMat").value, nid, $("npProt").value, $("npFix").value), q);
       closeDialog(newPlateModal);
       showToast("Placa fora do catálogo adicionada ao carrinho.");
     }
@@ -3861,9 +3897,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     }
 
     // Linha para a macro do Corel: CODIGO;QTD;TAMANHO;MATERIAL;Nome  (campos vazios no meio ficam ";;")
-    // 6º campo = observação da alteração ("OBS: ...") — 7º campo = tipo de impressão (vem pelo material)
+    // 6º campo = observação da alteração ("OBS: ...") — 7º = impressão + proteção — 8º = fixação
     function macroLine(key, qty) {
-      const { code, sizeId, mat, nid, prot } = parseLineKey(key);
+      const { code, sizeId, mat, nid, prot, fix } = parseLineKey(key);
       const item = state.items.get(code);
       const isNew = code === COD_PERSONALIZADA;
       const clean = (t) => String(t || "").replace(/[;\r\n]+/g, " ").trim();
@@ -3873,7 +3909,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         clean(mat),
         isNew ? "Placa fora do catálogo" : clean(item && item.name),
         obs ? "OBS: " + obs : "",
-        printType(mat, prot)];
+        printType(mat, prot),
+        FIX[fix].name];
       while (f.length > 2 && !f[f.length - 1]) f.pop();
       return f.join(";");
     }
@@ -3967,14 +4004,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
     function downloadCsv() {
       if (state.order.size === 0) { alert("Este carrinho está vazio. Adicione placas antes de baixar o CSV."); return; }
-      const rows = ["codigo;quantidade;tamanho;material;nome;categoria;observacao;impressao"];
+      const rows = ["codigo;quantidade;tamanho;material;nome;categoria;observacao;impressao;fixacao"];
       const clean = (t) => String(t || "").replace(/[;\r\n]+/g, " ").trim();
       orderedEntries().forEach(([key, qty]) => {
-        const { code, sizeId, mat, nid, prot } = parseLineKey(key);
+        const { code, sizeId, mat, nid, prot, fix } = parseLineKey(key);
         const item = state.items.get(code);
         const isNew = code === COD_PERSONALIZADA;
         rows.push([code, qty, sizeId ? sizeMacro(sizeId) + (sizeId.startsWith("p:") && !isNew ? " (personalizado)" : "") : "",
-          clean(mat), isNew ? "Placa fora do catálogo" : clean(item && item.name), item ? item.category : "", clean(noteText(nid)), printType(mat, prot)].join(";"));
+          clean(mat), isNew ? "Placa fora do catálogo" : clean(item && item.name), item ? item.category : "", clean(noteText(nid)), printType(mat, prot), FIX[fix].name].join(";"));
       });
       const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
