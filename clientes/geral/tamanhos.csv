@@ -137,3 +137,53 @@ PRFS-A003 a PRFS-J003;15x15;personalizado
 PRFS-A004 a PRFS-J004;15x15;personalizado
 PRFS-A005 a PRFS-J005;15x15;personalizado
 PRFS-A006 a PRFS-J006;15x15;personalizado
+
+# =====================================================================
+# PSG - PLACAS DE SINALIZACAO GERAL  (conferida em 16/12/2026)
+# =====================================================================
+
+# --- Excecoes (codigo exato) ---
+PSG-G001;20x30;personalizado
+PSG-H001;20x30;personalizado
+PSG-B002;30x15;personalizado
+PSG-C002;30x15;personalizado
+PSG-A003;30x20;personalizado
+PSG-B003;30x20;personalizado
+PSG-C003;30x15;personalizado
+PSG-D003;30x15;personalizado
+PSG-E003;30x15;personalizado
+PSG-J003;30x20;personalizado
+PSG-D005;30x10;personalizado
+PSG-E005;30x10;personalizado
+PSG-F005;30x10;personalizado
+PSG-G005;30x30;personalizado
+PSG-A006;30x20;personalizado
+PSG-G006;15x30;personalizado
+PSG-H006;30x10;personalizado
+PSG-I006;30x10;personalizado
+PSG-J006;30x20;personalizado
+PSG-F007;30x10;personalizado
+PSG-G007;30x10;personalizado
+PSG-H007;15x7,5;personalizado
+PSG-I007;15x7,5;personalizado
+PSG-J007;15x7,5;personalizado
+PSG-J008;10x10;personalizado
+PSG-F009;14,1x4;personalizado
+PSG-G009;14,1x4;personalizado
+PSG-H009;14,1x4;personalizado
+PSG-I009;5x5;personalizado
+PSG-J009;5x5;personalizado
+PSG-A010;5x5;personalizado
+PSG-F010;10x3,5;personalizado
+
+# --- Linhas da grade ---
+PSG-A001 a PSG-J001;30x20;personalizado
+PSG-A002 a PSG-J002;30x20;personalizado
+PSG-A003 a PSG-J003;15x15;personalizado
+PSG-A004 a PSG-J004;30x20;personalizado
+PSG-A005 a PSG-J005;30x20;personalizado
+PSG-A006 a PSG-J006;20x30;personalizado
+PSG-A007 a PSG-J007;30x20;personalizado
+PSG-A008 a PSG-J008;15x7,5;personalizado
+PSG-A009 a PSG-J009;10x10;personalizado
+PSG-A010 a PSG-J010;4x2;personalizado
